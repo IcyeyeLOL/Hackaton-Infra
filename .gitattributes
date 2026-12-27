@@ -1,0 +1,2 @@
+# The same line ends on every computer, or tests that compare text would fail on Windows.
+* text=auto eol=lf

@@ -1,0 +1,28 @@
+# Settings of one computer: where the notes are.
+core/config.local.json
+
+# Installed skills are other people's files. README.md says how they come back.
+.claude/skills/*
+!.claude/skills/animation-team/
+!.claude/skills/subagent-communication/
+.claude/settings.local.json
+
+# Two examples and a picture that show the logos of other people.
+.claude/skills/animation-team/examples/torn-note/
+.claude/skills/animation-team/examples/context-lines/
+.claude/skills/animation-team/examples/four-ideas-one-brief.jpg
+
+# Videos and stills are big, and one command makes them again. The GIFs stay, the guides show them.
+projects/animations/*/out/*
+!projects/animations/*/out/*.gif
+
+# Every entry is a repository of its own.
+entries/
+
+node_modules/
+.env
+.env.*
+!.env.example
+
+# What example 19 remembers about its last run on this computer.
+projects/19-ship-gate/.gate-results.json

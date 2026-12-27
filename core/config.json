@@ -1,0 +1,10 @@
+{
+  "vaults": [
+    "example-vault"
+  ],
+  "section": "Wiki/Hackathons",
+  "recheck": {
+    "eventDays": 30,
+    "toolDays": 90
+  }
+}

@@ -1,0 +1,92 @@
+{
+  "note": "Where each skill repo comes from and how it is installed for this folder. Versions are read from the installation, never written here. The folder skills come back from skills-lock.json.",
+  "repos": [
+    {
+      "repo": "poteto/plugins (pstack)",
+      "source": "jiroamato/pstack",
+      "plugins": [
+        "pstack@pstack-plugins"
+      ]
+    },
+    {
+      "repo": "multica-ai/andrej-karpathy-skills",
+      "plugins": [
+        "andrej-karpathy-skills@karpathy-skills"
+      ]
+    },
+    {
+      "repo": "obra/superpowers",
+      "plugins": [
+        "superpowers@superpowers-dev"
+      ]
+    },
+    {
+      "repo": "mattpocock/skills",
+      "plugins": [
+        "mattpocock-skills@mattpocock"
+      ],
+      "folders": [
+        "claude-handoff",
+        "ea",
+        "loop-me",
+        "perfect-docs",
+        "setup-ts-deep-modules",
+        "software-factory",
+        "writing-beats",
+        "writing-fragments",
+        "writing-shape",
+        "git-guardrails-claude-code",
+        "migrate-to-shoehorn",
+        "scaffold-exercises"
+      ],
+      "install": "npx -y skills@1.12.2 install -a claude-code --copy"
+    },
+    {
+      "repo": "affaan-m/ECC",
+      "plugins": [
+        "ecc@ecc"
+      ]
+    },
+    {
+      "repo": "DietrichGebert/ponytail",
+      "plugins": [
+        "ponytail@ponytail"
+      ]
+    },
+    {
+      "repo": "anthropics/skills",
+      "plugins": [
+        "document-skills@anthropic-agent-skills",
+        "example-skills@anthropic-agent-skills",
+        "claude-api@anthropic-agent-skills",
+        "academy-guide@anthropic-agent-skills",
+        "discernment-nudge@anthropic-agent-skills"
+      ]
+    },
+    {
+      "repo": "garrytan/gstack",
+      "folders": [
+        "gstack",
+        "gstack-office-hours",
+        "gstack-digital-twin"
+      ],
+      "version": ".claude/skills/gstack/VERSION",
+      "install": "bash core/gstack.sh"
+    },
+    {
+      "repo": "vercel-labs/agent-skills",
+      "folders": [
+        "deploy-to-vercel",
+        "vercel-cli-with-tokens",
+        "vercel-composition-patterns",
+        "vercel-optimize",
+        "vercel-react-best-practices",
+        "vercel-react-native-skills",
+        "vercel-react-view-transitions",
+        "web-design-guidelines",
+        "writing-guidelines"
+      ],
+      "install": "npx -y skills@1.12.2 install -a claude-code --copy"
+    }
+  ]
+}
