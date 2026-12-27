@@ -232,3 +232,7 @@ node --test "core/*.test.mjs" "projects/**/*.test.mjs"
 ```
 
 GitHub runs them on Linux and Windows after every push. They also run the commands shown in these guides and compare what comes out.
+
+## Licence
+
+Free to use, change and share, also for money, under the [MIT licence](LICENSE). Keep the licence text with every copy. The skills from the nine repos are not in here and have their own licences, see [the skill kit](#the-skill-kit).

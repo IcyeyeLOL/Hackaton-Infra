@@ -19,7 +19,7 @@ The board says that the events are invented? Then this computer does not know th
 - Kunle signed up, heard back or wrote to the organisers? Write it into the event note right away (`signup`, `asked`). No page can tell you.
 - Ask Kunle before you send, post, call, push, deploy, register, submit or accept terms. Kunle types passwords and pays.
 - Before every push: `node projects/20-secret-gate/scan.mjs entries/<name>` must exit 0, with `.` for this folder. Nothing runs it for you.
-- This folder is the repository `IcyeyeLOL/Hackaton-Infra` on GitHub. Commit what you change here. The vault, `core/config.local.json`, `entries/` and other people's skills never go into it.
+- This folder is the repository `IcyeyeLOL/Hackaton-Infra` on GitHub, and it is public. Everybody can read the files and the commit messages, so no real event names and nothing from the vault in either. Commit what you change here. `core/config.local.json`, `entries/` and other people's skills never go into it.
 - The guides in `projects/` are copies of notes. Change the note, then run `node core/events.mjs readmes`. A block marked `console` has to show what the command really prints, a test compares them.
 - Nothing is done without the command you ran and what it printed. Look at every page you change, on a phone width too.
 - Never show a replay, a fake or a mock as live.
