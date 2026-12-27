@@ -187,19 +187,19 @@ A second skill, [`animation-team`](.claude/skills/animation-team/SKILL.md), made
 
 The examples use skills from nine repos. They belong to their authors, so none of their files are in here. You install them yourself:
 
-| Repo | Used here for | Licence |
-|---|---|---|
-| [poteto/plugins](https://github.com/poteto/plugins), as [jiroamato/pstack](https://github.com/jiroamato/pstack) | Principles, playbooks, plain words | MIT |
-| [obra/superpowers](https://github.com/obra/superpowers) | Plans, tests first, step by step debugging | MIT |
-| [mattpocock/skills](https://github.com/mattpocock/skills) | Specs, tickets, handoffs | MIT |
-| [affaan-m/ECC](https://github.com/affaan-m/ECC) | Councils, evals, security, hundreds of special topics | MIT |
-| [DietrichGebert/ponytail](https://github.com/DietrichGebert/ponytail) | The smallest version that works | MIT |
-| [garrytan/gstack](https://github.com/garrytan/gstack) | Product questions, reviews, shipping | MIT |
-| [anthropics/skills](https://github.com/anthropics/skills) | Design, slides, MCP servers | per skill |
-| [vercel-labs/agent-skills](https://github.com/vercel-labs/agent-skills) | Rules for web pages, speed | MIT |
-| [multica-ai/andrej-karpathy-skills](https://github.com/multica-ai/andrej-karpathy-skills) | Four rules against overbuilding | MIT |
+| Repo | Used here for |
+|---|---|
+| [poteto/plugins](https://github.com/poteto/plugins), as [jiroamato/pstack](https://github.com/jiroamato/pstack) | Principles, playbooks, plain words |
+| [obra/superpowers](https://github.com/obra/superpowers) | Plans, tests first, step by step debugging |
+| [mattpocock/skills](https://github.com/mattpocock/skills) | Specs, tickets, handoffs |
+| [affaan-m/ECC](https://github.com/affaan-m/ECC) | Councils, evals, security, hundreds of special topics |
+| [DietrichGebert/ponytail](https://github.com/DietrichGebert/ponytail) | The smallest version that works |
+| [garrytan/gstack](https://github.com/garrytan/gstack) | Product questions, reviews, shipping |
+| [anthropics/skills](https://github.com/anthropics/skills) | Design, slides, MCP servers |
+| [vercel-labs/agent-skills](https://github.com/vercel-labs/agent-skills) | Rules for web pages, speed |
+| [multica-ai/andrej-karpathy-skills](https://github.com/multica-ai/andrej-karpathy-skills) | Four rules against overbuilding |
 
-Most of Anthropic's skills are Apache 2.0. The last two name their licence only in the README.
+All are under the MIT licence except Anthropic's: there each skill has its own, most of them Apache 2.0. The last two name theirs only in the README.
 
 1. Open this folder in [Claude Code](https://claude.com/claude-code). It offers the plugins listed in `.claude/settings.json`. Look at them before you accept: a plugin runs with your rights.
 2. Get the single skills: `npx -y skills@1.12.2 install -a claude-code --copy`
