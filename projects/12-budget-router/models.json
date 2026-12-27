@@ -1,0 +1,19 @@
+{
+  "source": {
+    "skill": "claude-api",
+    "files": {
+      "SKILL.md": "Current Models table (ids, input, output), Opus 5.6 and Sonnet 5.6 section (their cache reads), Claude Haiku 5.5 section (100K tier)",
+      "shared/model-migration.md": "Migrating to Claude Haiku 5.5 (Haiku cache reads at 0.1x input)"
+    },
+    "pricesCached": "2026-12-10",
+    "readOn": "2026-12-27",
+    "note": "First-party API rates. Check current pricing before use."
+  },
+  "unit": "USD per 1M tokens",
+  "ladder": ["claude-haiku-5-5", "claude-sonnet-5-6", "claude-opus-5-6"],
+  "models": {
+    "claude-haiku-5-5": { "input": 0.1, "output": 0.5, "cacheRead": 0.01, "longPrompt": { "above": 100000, "input": 0.5, "output": 2.5, "cacheRead": 0.05 } },
+    "claude-sonnet-5-6": { "input": 2, "output": 10, "cacheRead": 0.1 },
+    "claude-opus-5-6": { "input": 4, "output": 20, "cacheRead": 0.2 }
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "note": "Sample submission about projects/10-twilio-twin. Evidence paths are relative to this folder.",
+  "sections": ["Problem", "What it does", "How it was built", "How AI was used", "What is next"],
+  "claims": [
+    { "id": "c1", "text": "All 26 tests pass", "evidence": "../10-twilio-twin/app.test.mjs" },
+    { "id": "c2", "text": "A missing, short or wrong signature gets a 403", "evidence": "../10-twilio-twin/app.test.mjs" },
+    { "id": "c3", "text": "A signed call gets TwiML that gathers speech and repeats it back XML-escaped", "evidence": "../10-twilio-twin/app.test.mjs" },
+    { "id": "c4", "text": "An oversized body gets a 413", "evidence": "../10-twilio-twin/app.test.mjs" },
+    { "id": "c5", "text": "The fake Twilio refuses a target that is not plain http on loopback", "evidence": "../10-twilio-twin/twin.test.mjs" },
+    { "id": "c6", "text": "The signature code matches 2 known vectors", "evidence": "../10-twilio-twin/twin.test.mjs" },
+    { "id": "c7", "text": "The app and the fake Twilio are 105 lines in 2 files", "evidence": "../10-twilio-twin/twin.mjs" },
+    { "id": "c8", "text": "The app and the fake Twilio import only Node built-ins", "evidence": "../10-twilio-twin/app.mjs" },
+    { "id": "c9", "text": "No real Twilio was called: live TLS, tunnel URL rewriting, retries and speech recognition are untested", "evidence": "../10-twilio-twin/twin.test.mjs" }
+  ]
+}

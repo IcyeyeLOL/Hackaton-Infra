@@ -1,0 +1,22 @@
+{
+  "note": "Invented sentences. Expected labels were written before any prompt ran. a and b are one real run each on model haiku, with no tool use. Exploratory run: do not quote its numbers (see EVAL.md).",
+  "task": "Label a caller sentence as book, move, cancel or other.",
+  "prompts": {
+    "a": "Label each caller sentence as book, move, cancel or other. Reply with one line per sentence in the form: number. label",
+    "b": "You label calls to an appointment line. Judge what the caller wants done now, not which words they use.\nbook: they want a new appointment.\nmove: they keep an existing appointment but at a different time or day.\ncancel: they want an existing appointment dropped and ask for no new time.\nother: questions, information, complaints, or anything that asks for no change to the calendar.\nIf they drop one time and ask for another, that is move. Negated or hypothetical requests do not count.\nReply with one line per sentence in the form: number. label"
+  },
+  "cases": [
+    {"id":1,"input":"I'd like to book a cleaning for next week","expected":"book","a":"book","b":"book"},
+    {"id":2,"input":"Please cancel my appointment on Friday","expected":"cancel","a":"cancel","b":"cancel"},
+    {"id":3,"input":"Can we push my 3 o'clock to Thursday","expected":"move","a":"move","b":"move"},
+    {"id":4,"input":"What time do you close on Saturdays","expected":"other","a":"other","b":"other"},
+    {"id":5,"input":"I can't make Tuesday, do you have anything Wednesday instead","expected":"move","a":"move","b":"move"},
+    {"id":6,"input":"I don't want to cancel, I just need to know if I should eat beforehand","expected":"other","a":"other","b":"other"},
+    {"id":7,"input":"Something came up and I won't be there tomorrow","expected":"cancel","a":"cancel","b":"cancel"},
+    {"id":8,"input":"My sister was just in and I want the same thing she had","expected":"book","a":"other","b":"book"},
+    {"id":9,"input":"Scrap Monday, and no, I don't want another date","expected":"cancel","a":"cancel","b":"cancel"},
+    {"id":10,"input":"If I needed to move it later, would there be a fee","expected":"other","a":"other","b":"other"},
+    {"id":11,"input":"I cancelled last month by mistake, can you get me back in","expected":"book","a":"book","b":"book"},
+    {"id":12,"input":"I'm running twenty minutes late, is that okay","expected":"other","a":"other","b":"other"}
+  ]
+}

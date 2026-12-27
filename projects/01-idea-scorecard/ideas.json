@@ -1,0 +1,25 @@
+{
+  "note": "Invented ideas for one invented theme: tools for small volunteer groups, 24 hours. Scores are 1 to 5 and are guesses. null or missing means nobody has answered yet.",
+  "ideas": [
+    {
+      "name": "Shift baton: a driver's rambling voice note becomes the next volunteer's briefing card",
+      "knockouts": { "fits_rules": "yes", "demo_under_2_min": "yes", "core_in_half_the_time": "yes" },
+      "scores": { "runs": 4, "real_problem": 4, "ai_tooling": 4, "in_time": 4 }
+    },
+    {
+      "name": "If I vanish: a club's group chat becomes a one-page survival sheet for the next organiser",
+      "knockouts": { "fits_rules": "yes", "demo_under_2_min": "yes", "core_in_half_the_time": "yes" },
+      "scores": { "runs": 4,"real_problem": 4, "ai_tooling": 4, "in_time": 4 }
+    },
+    {
+      "name": "Street lending shed: a whole neighbourhood's tools with accounts, bookings and deposits",
+      "knockouts": { "fits_rules": "yes", "demo_under_2_min": "yes", "core_in_half_the_time": "no" },
+      "scores": { "runs": 2, "real_problem": 4, "ai_tooling": 2, "in_time": 1 }
+    },
+    {
+      "name": "Sound hunt: new park cleanup volunteers learn the site by finding recorded noises",
+      "knockouts": { "fits_rules": "yes", "demo_under_2_min": "yes", "core_in_half_the_time": "yes" },
+      "scores": { "runs": 4, "real_problem": null, "ai_tooling": 3, "in_time": 3 }
+    }
+  ]
+}

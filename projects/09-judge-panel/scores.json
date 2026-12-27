@@ -1,0 +1,18 @@
+{
+  "note": "Scores for projects/05-mini-mcp-server from three model judges (haiku subagents), stored as they came, except two corrected line references (sponsor engineer ai_tooling, design judge four_days). The weights are our assumption.",
+  "weights": {"runs":2,"real_problem":1,"ai_tooling":1,"four_days":1},
+  "scores": [
+    {"persona":"sponsor engineer","criterion":"runs","score":4,"evidence":"Ran node --test on projects/05-mini-mcp-server/*.test.mjs: 4 tests, 4 pass, 0 fail; server.mjs handles initialize, tools/list, tools/call and rejects bad input with JSON-RPC error codes."},
+    {"persona":"sponsor engineer","criterion":"real_problem","score":2,"evidence":"notes/judge-questions.md asks who has this problem today and leaves it unanswered; the only corpus is three-line sample notes (notes/rate-limits.md, notes/demo-script.md)."},
+    {"persona":"sponsor engineer","criterion":"ai_tooling","score":3,"evidence":"server.mjs line 47 gives tools readOnlyHint and lines 19 and 23 give error text that tells the model the next call ('Call search_notes'), but the header comment says it is hand-written and not the official SDK."},
+    {"persona":"sponsor engineer","criterion":"four_days","score":3,"evidence":"Scope is finished and tested (server.test.mjs covers handshake, search, bad input, path traversal), but there is no README or install step, and notes/demo-script.md relies on a recorded take as backup."},
+    {"persona":"design judge","criterion":"runs","score":4,"evidence":"Ran `node --test \"projects/05-mini-mcp-server/*.test.mjs\"`: 4 of 4 pass, and server.test.mjs drives server.mjs over stdio. No live client run or recorded take is in the folder, so 'works as demonstrated' is only partly shown."},
+    {"persona":"design judge","criterion":"real_problem","score":2,"evidence":"notes/judge-questions.md asks 'Who has this problem today?' and no answer is written anywhere. The only stated purpose is a header comment in server.mjs plus generic notes/rate-limits.md, so the user is unnamed."},
+    {"persona":"design judge","criterion":"ai_tooling","score":2,"evidence":"server.mjs line 4 says it is 'hand-written only to show tool design without an install' and no client config or transcript shows an AI assistant calling the tools. The AI tooling use is asserted in comments, not shown."},
+    {"persona":"design judge","criterion":"four_days","score":4,"evidence":"server.mjs (88 lines) and server.test.mjs (77 lines) are complete and tested, with notes/demo-script.md ready. Missing for a user: no README or client setup snippet, and the protocol version is flagged in server.mjs line 10 as unverified."},
+    {"persona":"founder","criterion":"runs","score":4,"evidence":"Ran `node --test \"projects/05-mini-mcp-server/*.test.mjs\"` from Hackaton-Infra: 4 of 4 pass, and server.test.mjs spawns server.mjs over stdio to check the handshake, tools, errors and path refusal."},
+    {"persona":"founder","criterion":"real_problem","score":2,"evidence":"The corpus is three short files in notes/ (demo-script.md, judge-questions.md, rate-limits.md), and judge-questions.md asks who has the problem without answering it."},
+    {"persona":"founder","criterion":"ai_tooling","score":3,"evidence":"server.mjs lines 47-70 add readOnlyHint annotations and error messages that tell the model which tool to call next, but the protocol is hand-rolled and the file's own header says it skips the official SDK."},
+    {"persona":"founder","criterion":"four_days","score":4,"evidence":"server.mjs, server.test.mjs and the notes/ folder are all present and the suite passes, so the scope is finished, though there is no README and the demo data is toy-sized."}
+  ]
+}

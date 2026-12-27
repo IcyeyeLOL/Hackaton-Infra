@@ -1,0 +1,8 @@
+[
+  {"event": "Paper Lantern Jam", "what": "idea", "date": "2027-01-08", "time": "23:59", "zone": "Asia/Kolkata", "source": "invented sample"},
+  {"event": "Paper Lantern Jam", "what": "submit", "date": "2027-01-19", "time": "17:00", "zone": "America/New_York", "source": "invented sample"},
+  {"event": "Tin Robot Weekend", "what": "kickoff", "date": "2027-02-06", "time": "15:00", "zone": "UTC", "source": "invented sample"},
+  {"event": "Tin Robot Weekend", "what": "video link", "date": "2027-02-08", "source": "invented sample"},
+  {"event": "Harbor Light Sprint", "what": "submit", "date": "2027-03-31", "time": "17:00", "zone": "America/New_York", "source": "invented sample"},
+  {"event": "Harbor Light Sprint", "what": "results", "date": "2027-04-09", "source": "invented sample"}
+]

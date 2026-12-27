@@ -1,0 +1,58 @@
+<!doctype html>
+<!-- Combo 04: landing page for Combtalk, an invented voice log for beekeepers.
+     One spoken inspection turns into its written log, matched by colour.
+     Run: open index.html in a browser. Test: node --test "projects/04-hero-page/*.test.mjs"
+     Guide: README.md in this folder -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Combtalk: Hive Notes You Can Say with Your Gloves On</title>
+<meta name="description" content="A phone line for beekeepers. Call, say what you see on each frame, and get the inspection back as a written log.">
+<meta name="theme-color" content="#1b2c86">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..800&display=swap">
+<style>
+:root{--blue:#1b2c86;--ink:#111c5c;--suit:#f3f5ff;--pollen:#ffc629;--leaf:#8ff0b4;--clover:#ffbdd0;color-scheme:dark}
+@media (pointer:fine){html{overscroll-behavior:none}}
+body{margin:0;color:var(--suit);background:var(--blue);font:1.125rem/1.55 "Bricolage Grotesque","Trebuchet MS",sans-serif}
+main{max-width:44rem;margin:0 auto;padding:1.5rem 1.25rem}
+:focus-visible{outline:3px solid var(--pollen);outline-offset:4px}
+.skip{position:absolute;top:-5rem}
+.skip:focus-visible{top:1rem}
+h1{font-size:clamp(2.9rem,10vw,5.5rem);font-stretch:75%;line-height:.95;margin:1rem 0 2rem;text-wrap:balance}
+blockquote{margin:0 0 2rem;font-size:clamp(1.6rem,5vw,2.4rem);line-height:1.5}
+mark{color:var(--ink);padding:0 .2em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+dl{background:var(--suit);color:var(--ink);border-radius:1rem;padding:.5rem 1.25rem 1.25rem}
+.row{border-left:.75rem solid var(--c);padding-left:.75rem;margin-top:.75rem}
+dd{margin:0;font-weight:700}
+mark,.row{animation:show .4s both;animation-delay:var(--d)}
+a{display:inline-block;background:var(--pollen);color:var(--ink);font-weight:700;padding:.9rem 1.4rem;border-radius:2rem;text-decoration:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+a:hover,a:active{background:var(--suit)}
+@keyframes show{from{opacity:.15}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to Content</a>
+<main id="main">
+  <p translate="no">Combtalk</p>
+  <h1>Say It with Your Gloves On</h1>
+  <blockquote>
+    “<mark style="--d:.3s;background:var(--pollen)">Hive three.</mark>
+    Okay, lifting them out.
+    <mark style="--d:1.2s;background:var(--leaf)">Brood on frames two to six,</mark>
+    lovely, and there she is,
+    <mark style="--d:2.1s;background:var(--clover)">queen on four.</mark>”
+  </blockquote>
+  <dl aria-label="What Combtalk wrote down">
+    <div class="row" style="--c:var(--pollen);--d:.7s"><dt>Hive</dt><dd>3</dd></div>
+    <div class="row" style="--c:var(--leaf);--d:1.6s"><dt>Brood</dt><dd>Frames 2 to 6</dd></div>
+    <div class="row" style="--c:var(--clover);--d:2.5s"><dt>Queen</dt><dd>Seen on frame 4</dd></div>
+  </dl>
+  <a href="tel:+12075550142">Call the Demo Line, <span style="white-space:nowrap">(207) 555-0142</span></a>
+  <p><span translate="no">Combtalk</span> is an invented product. The number is a placeholder and nobody answers it.</p>
+</main>
+</body>
+</html>

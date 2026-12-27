@@ -1,0 +1,24 @@
+{
+  "checks": [
+    {
+      "name": "twilio-app-tests",
+      "cmd": ["node", "--test", "../10-twilio-twin/app.test.mjs"],
+      "inputs": [
+        "../10-twilio-twin/app.mjs",
+        "../10-twilio-twin/twin.mjs",
+        "../10-twilio-twin/app.test.mjs",
+        "../10-twilio-twin/tests/contracts/twilio/voice-webhook.schema.json"
+      ]
+    },
+    {
+      "name": "twilio-twin-tests",
+      "cmd": ["node", "--test", "../10-twilio-twin/twin.test.mjs"],
+      "inputs": [
+        "../10-twilio-twin/app.mjs",
+        "../10-twilio-twin/twin.mjs",
+        "../10-twilio-twin/twin.test.mjs",
+        "../10-twilio-twin/tests/contracts/twilio/voice-webhook.schema.json"
+      ]
+    }
+  ]
+}

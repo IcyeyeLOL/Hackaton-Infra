@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Sign up for the skill swap evening with your name and email.">
+  <meta name="theme-color" content="#dbe7f0">
+  <title>Sign up: skill swap evening</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Karla:wght@400;700&family=Rokkitt:wght@700;800&display=swap">
+  <style>
+    :root { --sky: #dbe7f0; --ink: #17233f; --cobalt: #2443c4; --marigold: #f2a900; --white: #fff; }
+    body { margin: 0; background: var(--sky); color: var(--ink); font: 1.125rem/1.5 Karla, "Trebuchet MS", sans-serif; }
+    main { max-width: 36rem; margin: 0 auto; padding: 2.5rem 1.25rem; }
+    h1, h2 { font-family: Rokkitt, Rockwell, "Roboto Slab", serif; font-weight: 800; line-height: .95; text-wrap: balance; }
+    h1 { font-size: clamp(3.4rem, 15vw, 6rem); color: var(--cobalt); margin: 0; }
+    h2 { font-size: 1.75rem; margin: 2rem 0 1rem; }
+    #faq { scroll-margin-top: 1rem; }
+    .bench { display: block; width: 100%; height: auto; border-bottom: .9rem solid var(--ink); }
+    form { display: grid; gap: .35rem; }
+    input { font: inherit; padding: .7rem; margin-bottom: .75rem; background: var(--white); color: inherit; border: 2px solid var(--ink); border-radius: 4px; }
+    button { justify-self: start; font: 700 1.5rem Rokkitt, Rockwell, "Roboto Slab", serif; padding: .75rem 2.5rem; background: var(--marigold); color: var(--ink); border: 2px solid var(--ink); border-radius: 4px; box-shadow: 0 5px 0 var(--ink); cursor: pointer; }
+    button:hover { background: #ffc233; }
+    button:active { translate: 0 5px; box-shadow: none; }
+    a, button { touch-action: manipulation; -webkit-tap-highlight-color: rgb(36 67 196 / .2); }
+    a { color: var(--cobalt); }
+    a:hover { color: var(--ink); text-decoration-thickness: 3px; }
+    :focus-visible { outline: 3px solid var(--cobalt); outline-offset: 3px; }
+    .skip { position: absolute; left: -999px; }
+    .skip:focus-visible { left: 1rem; top: 1rem; }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to Content</a>
+  <main id="main">
+    <h1>Skill Swap Evening</h1>
+    <img class="bench" src="bench.svg" width="360" height="120" fetchpriority="high" alt="A workbench with a mug, a pencil pot and an open notebook">
+    <h2>Join Now</h2>
+    <form>
+      <p>Both fields are required.</p>
+      <label for="name">Your name</label>
+      <input id="name" name="name" type="text" autocomplete="name" required>
+      <label for="email">Email</label>
+      <input id="email" name="email" type="email" autocomplete="email" spellcheck="false" required>
+      <button>Join the Evening</button>
+    </form>
+    <p>Questions? <a href="#faq">Read the common questions</a></p>
+    <section id="faq">
+      <h2>Common Questions</h2>
+      <p>What do I bring? One skill you can show someone in 10&nbsp;minutes.</p>
+    </section>
+  </main>
+</body>
+</html>

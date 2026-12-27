@@ -1,0 +1,18 @@
+[
+  { "letter": "A", "name": "Smoker at Dusk", "mood": "Warm and calm: ember orange on blue-black evening",
+    "heading": "'Bricolage Grotesque', 'Trebuchet MS', sans-serif", "body": "'Source Serif 4', Cambria, serif",
+    "bg": "#17202b", "text": "#f4e6d0", "muted": "#a8b3c2", "accent": "#ff7a2f", "buttonText": "#1a0d04" },
+  { "letter": "B", "name": "Frost Check", "mood": "Hushed and cold: pale winter light, steel blue",
+    "heading": "'Newsreader', 'Palatino Linotype', serif", "body": "'Figtree', Verdana, sans-serif",
+    "bg": "#e8eef2", "text": "#1d3442", "muted": "#7b8f9c", "accent": "#2f6f8f", "buttonText": "#ffffff" },
+  { "letter": "C", "name": "Phosphor Ledger", "mood": "Technical: green terminal with an amber key",
+    "heading": "'Martian Mono', Consolas, monospace", "body": "'IBM Plex Mono', 'Courier New', monospace",
+    "bg": "#07130c", "text": "#b8ffc4", "muted": "#5fae74", "accent": "#ffc247", "buttonText": "#07130c" },
+  { "letter": "D", "name": "Clover Poster", "mood": "Loud and playful: clover green with hot pink",
+    "heading": "'Unbounded', Impact, sans-serif", "body": "'Nunito', 'Trebuchet MS', sans-serif",
+    "bg": "#0d6b3f", "text": "#fff6d6", "muted": "#c6f0c9", "accent": "#ff4f9a", "buttonText": "#ffffff" },
+  { "letter": "E", "name": "Wax Paper", "mood": "Plain and sturdy: a paper hive book, brown ink, red stamp",
+    "heading": "'Alegreya', Georgia, serif", "body": "'Alegreya Sans', Verdana, sans-serif",
+    "bg": "#f6ecd2", "text": "#2b1d12", "muted": "#6e553c", "accent": "#a12d13", "buttonText": "#fff6e2",
+    "pick": "Chosen for the log screen: a light page suits reading outdoors (a judgement, not tested in sunlight)." }
+]

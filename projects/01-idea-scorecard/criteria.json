@@ -1,0 +1,10 @@
+{
+  "note": "Assumption: replace these four criteria and their equal weights with the event's real ones.",
+  "criteria": [
+    { "id": "runs", "label": "It runs", "weight": 1 },
+    { "id": "real_problem", "label": "The problem is real", "weight": 1 },
+    { "id": "ai_tooling", "label": "Use of AI tooling", "weight": 1 },
+    { "id": "in_time", "label": "Built inside the event", "weight": 1 }
+  ],
+  "knockouts": ["fits_rules", "demo_under_2_min", "core_in_half_the_time"]
+}

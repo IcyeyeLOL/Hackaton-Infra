@@ -1,0 +1,15 @@
+{
+  "start": "greet",
+  "states": {
+    "greet": { "say": "Book, cancel, or hours?", "on": { "book": "askDay", "cancel": "confirmCancel", "hours": "hours", "person": "handoff", "silence": "handoff", "unknown": "handoff" } },
+    "askDay": { "say": "Which day?", "on": { "day": "askTime", "person": "handoff", "silence": "handoff", "unknown": "handoff" } },
+    "askTime": { "say": "What time?", "on": { "time": "confirmBook", "person": "handoff", "silence": "handoff", "unknown": "handoff" } },
+    "confirmBook": { "say": "Shall I book it?", "on": { "yes": "booked", "no": "askDay", "person": "handoff", "silence": "handoff", "unknown": "handoff" } },
+    "confirmCancel": { "say": "Cancel your next appointment?", "on": { "yes": "cancelled", "no": "greet", "person": "handoff", "silence": "handoff", "unknown": "handoff" } },
+    "hours": { "say": "We are open 9 to 5. Anything else?", "on": { "book": "askDay", "cancel": "confirmCancel", "yes": "greet", "no": "bye","person": "handoff", "silence": "bye", "unknown": "handoff" } },
+    "booked": { "say": "You are booked. Goodbye.", "end": "goodbye" },
+    "cancelled": { "say": "It is cancelled. Goodbye.", "end": "goodbye" },
+    "bye": { "say": "Goodbye.", "end": "goodbye" },
+    "handoff": { "say": "Connecting you to a person.", "end": "person" }
+  }
+}

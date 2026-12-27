@@ -1,0 +1,11 @@
+{
+  "type": "object",
+  "required": ["CallSid", "From", "To"],
+  "additionalProperties": false,
+  "properties": {
+    "CallSid": { "type": "string" },
+    "From": { "type": "string" },
+    "To": { "type": "string" },
+    "SpeechResult": { "type": "string" }
+  }
+}

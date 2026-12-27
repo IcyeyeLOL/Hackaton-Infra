@@ -1,0 +1,6 @@
+[
+  { "id": "lane-plan", "owner": "main", "files": ["projects/16-lane-planner/tasks.json"], "needs": [] },
+  { "id": "lane-code", "owner": "agent-code", "files": ["projects/16-lane-planner/lanes.mjs"], "needs": ["lane-plan"] },
+  { "id": "lane-tests", "owner": "agent-tests", "files": ["projects/16-lane-planner/lanes.test.mjs"], "needs": ["lane-plan"] },
+  { "id": "lane-verify", "owner": "main", "files": ["projects/16-lane-planner/lanes.mjs", "projects/16-lane-planner/lanes.test.mjs"], "needs": ["lane-code", "lane-tests"] }
+]
