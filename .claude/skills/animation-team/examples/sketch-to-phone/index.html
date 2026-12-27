@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>loading</title>
+<style>html,body{margin:0;overflow:hidden;background:#F7BC22}canvas{display:block;width:960px;height:540px}</style></head>
+<body><canvas id="c"></canvas>
+<script>
+const Q = new URLSearchParams(location.search), DUR = 8, W = 960, H = 540, TAU = Math.PI * 2;
+const YEL = '#F7BC22', BLUE = '#2438D6', PAPER = '#F6F2E6', INK = '#20222B';
+const cv = document.getElementById('c'), DPR = Math.max(1, devicePixelRatio || 1);
+cv.width = W * DPR; cv.height = H * DPR;
+const g = cv.getContext('2d');
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), lerp = (a, b, k) => a + (b - a) * k;
+const ease = (a, b, t) => { const k = clamp((t - a) / (b - a)); return k * k * k * (k * (k * 6 - 15) + 10); };
+const cyc = (t, n, p = 0) => Math.sin(TAU * (n * t / DUR + p));
+const seeded = (s) => () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+const rnd = seeded(11), J = (a) => (rnd() - .5) * 2 * a;
+const layer = (fn) => { const c = document.createElement('canvas'); c.width = cv.width; c.height = cv.height; const x = c.getContext('2d'); x.scale(DPR, DPR); fn(x); return c; };
+const stamp = (c) => { g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(c, 0, 0); g.restore(); };
+const rr = (x, a, b, w, h, r) => { x.beginPath(); x.roundRect(a, b, w, h, r); };
+
+const PAD = { x: 688, y: 282, r: -.075, w: 300, h: 420 }, SK = { x: -50, y: 24 };   // notepad; where the drawing sits on it
+const PW = 152, PH = 306;                                                            // phone, before it lifts
+const inPad = (x, fn) => { x.save(); x.translate(PAD.x, PAD.y); x.rotate(PAD.r); fn(x); x.restore(); };
+
+// ---- pencil: every line drawn twice, a little off, like a hand does
+function pencil(x, pts, w = 1.7, j = 1.1) {
+  for (let n = 0; n < 2; n++) {
+    x.beginPath(); x.lineWidth = w * (n ? .7 : 1); x.strokeStyle = `rgba(44,46,58,${n ? .5 : .88})`; x.lineCap = x.lineJoin = 'round';
+    pts.forEach(([a, b], i) => { const px = a + J(j), py = b + J(j); i ? x.lineTo(px, py) : x.moveTo(px, py); }); x.stroke();
+  }
+}
+const seg = (x, a, b, c, d, w) => { const n = Math.max(2, Math.round(Math.hypot(c - a, d - b) / 22)); pencil(x, Array.from({ length: n + 1 }, (_, i) => [lerp(a, c, i / n), lerp(b, d, i / n)]), w); };
+const oval = (x, cx, cy, r, w, from = 0) => pencil(x, Array.from({ length: 30 }, (_, i) => { const q = from + TAU * i / 27; return [cx + Math.cos(q) * r * (1 + i * .0016), cy + Math.sin(q) * r]; }), w, r < 10 ? .45 : .8);
+const box = (x, a, b, w, h, r, lw) => { const p = []; for (const [cx, cy, q] of [[a + w - r, b + r, -.25], [a + w - r, b + h - r, 0], [a + r, b + h - r, .25], [a + r, b + r, .5]]) for (let i = 0; i <= 4; i++) p.push([cx + Math.cos(TAU * (q + i / 16)) * r, cy + Math.sin(TAU * (q + i / 16)) * r]); p.push(p[0], p[1]); pencil(x, p, lw); };
+function sketch(x) {
+  box(x, -PW / 2, -PH / 2, PW, PH, 22, 2.3);
+  for (const i of [-1, 0, 1]) { oval(x, i * 36, -103, 7, 1.6, i); pencil(x, Array.from({ length: 9 }, (_, k) => [i * 36 - 12 * Math.cos(Math.PI * k / 8), -80 - 11 * Math.sin(Math.PI * k / 8)]), 1.6); }
+  oval(x, 0, -8, 44, 2.2, 1); pencil(x, [[-19, -7], [-6, 8], [21, -23]], 2.8);
+  box(x, -54, 78, 108, 36, 14, 2);
+  for (let i = 0; i < 13; i++) seg(x, -48 + i * 7.4, 108, -41 + i * 7.4, 85, 1);
+}
+
+// ---- the phone. real = 0: flat colour on paper, 1: a real lit object. press, ring, tick: the app working.
+function phone(x, real, press, ring, tick) {
+  if (real) {
+    const e = x.createLinearGradient(-PW / 2, -PH / 2, PW / 2, PH / 2); e.addColorStop(0, '#5A5E70'); e.addColorStop(.3, '#23252F'); e.addColorStop(1, '#0F1016');
+    x.fillStyle = e; rr(x, -PW / 2 - 3, -PH / 2 - 3, PW + 6, PH + 6, 25); x.fill();
+    x.strokeStyle = 'rgba(255,255,255,.45)'; x.lineWidth = 1; rr(x, -PW / 2 - 2.4, -PH / 2 - 2.4, PW + 4.8, PH + 4.8, 24.5); x.stroke();
+  }
+  const m = real ? 4 : 0;
+  x.save(); rr(x, -PW / 2 + m, -PH / 2 + m, PW - 2 * m, PH - 2 * m, 20); x.clip();
+  if (real) { const s = x.createLinearGradient(0, -PH / 2, 0, PH / 2); s.addColorStop(0, '#3C52F2'); s.addColorStop(1, '#1B2BB4'); x.fillStyle = s; } else x.fillStyle = BLUE;
+  x.fillRect(-PW / 2, -PH / 2, PW, PH);
+  x.fillStyle = PAPER;                                            // three people
+  for (const i of [-1, 0, 1]) { x.beginPath(); x.arc(i * 36, -103, 7.5, 0, TAU); x.fill(); x.beginPath(); x.arc(i * 36, -79, 12.5, Math.PI, TAU); x.closePath(); x.fill(); }
+  x.lineCap = x.lineJoin = 'round';                               // the result
+  x.lineWidth = 9; x.strokeStyle = 'rgba(255,255,255,.2)'; x.beginPath(); x.arc(0, -8, 42, 0, TAU); x.stroke();
+  if (ring > .002) { x.strokeStyle = YEL; x.beginPath(); x.arc(0, -8, 42, -TAU / 4, -TAU / 4 + TAU * ring); x.stroke(); }
+  if (tick > .002) { const a = 20.5, b = 42, L = tick * (a + b); x.strokeStyle = '#fff'; x.beginPath(); x.moveTo(-19, -7); const k = clamp(L / a), q = clamp((L - a) / b); x.lineTo(lerp(-19, -5, k), lerp(-7, 8, k)); if (q) x.lineTo(lerp(-5, 21, q), lerp(8, -25, q)); x.stroke(); }
+  x.save(); x.translate(0, 96); x.scale(1 - .06 * press, 1 - .06 * press); // the button
+  if (real) { x.fillStyle = 'rgba(8,12,70,.45)'; rr(x, -54, -18 + 4 * (1 - press), 108, 36, 14); x.fill(); }
+  x.fillStyle = YEL; rr(x, -54, -18, 108, 36, 14); x.fill(); x.restore();
+  if (press > .002) { x.fillStyle = `rgba(255,255,255,${.6 * press})`; x.beginPath(); x.arc(14, 98, 15, 0, TAU); x.fill(); }
+  if (real) { const s = x.createLinearGradient(-PW / 2, -PH / 2, PW / 2, PH / 5); s.addColorStop(0, 'rgba(255,255,255,.22)'); s.addColorStop(.42, 'rgba(255,255,255,.05)'); s.addColorStop(.421, 'rgba(255,255,255,0)'); x.fillStyle = s; x.fillRect(-PW / 2, -PH / 2, PW, PH); }
+  x.restore();
+}
+
+let DESK, WORDS, PANES, SHADOW;
+function prepare() {
+  DESK = layer((x) => {
+    x.fillStyle = YEL; x.fillRect(0, 0, W, H);
+    const l = x.createRadialGradient(560, 60, 60, 560, 160, 760); l.addColorStop(0, 'rgba(255,238,170,.55)'); l.addColorStop(1, 'rgba(226,150,0,.28)'); x.fillStyle = l; x.fillRect(0, 0, W, H);
+    inPad(x, () => {
+      const a = -PAD.w / 2, b = -PAD.h / 2;
+      x.shadowColor = 'rgba(110,62,0,.5)'; x.shadowBlur = 34 * DPR; x.shadowOffsetX = 14 * DPR; x.shadowOffsetY = 20 * DPR; x.fillStyle = '#D9D3C0'; rr(x, a, b, PAD.w, PAD.h, 7); x.fill();
+      x.shadowColor = 'transparent';
+      for (let i = 4; i >= 0; i--) { x.fillStyle = i ? (i % 2 ? '#CFC8B4' : '#EDE8D8') : PAPER; rr(x, a + i, b + i * 1.4, PAD.w, PAD.h, 7); x.fill(); }
+      x.save(); rr(x, a, b, PAD.w, PAD.h, 7); x.clip(); x.strokeStyle = 'rgba(36,56,214,.13)'; x.lineWidth = .8;
+      for (let i = a + 15; i < -a; i += 15) { x.beginPath(); x.moveTo(i, b + 34); x.lineTo(i, -b); x.stroke(); } for (let j = b + 34; j < -b; j += 15) { x.beginPath(); x.moveTo(a, j); x.lineTo(-a, j); x.stroke(); }
+      x.restore();
+      for (let i = 0; i < 12; i++) { const c = a + 25 + i * 22.7; x.fillStyle = '#5b553f'; x.beginPath(); x.arc(c, b + 16, 4, 0, TAU); x.fill(); x.strokeStyle = '#3b3e4a'; x.lineWidth = 3.4; x.lineCap = 'round'; x.beginPath(); x.moveTo(c, b + 15); x.bezierCurveTo(c - 6, b + 2, c - 5, b - 9, c + 1, b - 8); x.stroke(); x.strokeStyle = 'rgba(255,255,255,.55)'; x.lineWidth = 1; x.beginPath(); x.moveTo(c - 2, b + 8); x.quadraticCurveTo(c - 4.5, b - 2, c - 1, b - 7); x.stroke(); }
+      x.translate(SK.x, SK.y); sketch(x);
+    });
+  });
+  WORDS = layer((x) => {
+    x.fillStyle = INK; x.textBaseline = 'alphabetic';
+    x.font = '900 71px "Segoe UI Black","Segoe UI",Arial,sans-serif'; x.letterSpacing = '-2px';
+    ['Idea to demo', 'in one', 'weekend'].forEach((s, i) => x.fillText(s, 44, 158 + i * 74));
+    x.letterSpacing = '0px'; x.font = '700 27px "Segoe UI",Arial,sans-serif';
+    ['Small team.', 'Real users.', 'Working software.'].forEach((s, i) => x.fillText(s, 48, 372 + i * 37));
+  });
+  PANES = layer((x) => {                                          // window light: four panes, slanted, soft
+    x.filter = `blur(${7 * DPR}px)`; x.fillStyle = '#FFF6D2'; x.transform(1, 0, -.28, 1, W / 2 + 76, 0);
+    for (const i of [-1, 0]) for (const j of [0, 1]) x.fillRect(i * 118 + 6, j * 278 - 6, 106, 264);
+  });
+  SHADOW = layer((x) => { x.filter = `blur(${12 * DPR}px)`; x.fillStyle = '#4a2600'; rr(x, W / 2 - PW / 2, H / 2 - PH / 2, PW, PH, 24); x.fill(); });
+}
+
+const DAY = [[2.6, 4.0], [4.0, 5.2]];                              // the light crosses twice: two days
+const glide = (a, b, t) => { const k = clamp((t - a) / (b - a)); return .5 - .5 * Math.cos(Math.PI * k); };
+const edgeClip = (cx) => { g.beginPath(); g.moveTo(0, 0); g.lineTo(cx + 76, 0); g.lineTo(cx + 76 - .28 * H, H); g.lineTo(0, H); g.closePath(); g.clip(); };
+
+function draw(sec) {
+  const t = ((sec % DUR) + DUR) % DUR;
+  g.setTransform(DPR, 0, 0, DPR, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
+  stamp(DESK);
+  const gone = t >= 2.2, away = gone ? 0 : ease(1.2, 2.2, t), x1 = lerp(470, 900, glide(...DAY[0], t)), x2 = lerp(470, 900, glide(...DAY[1], t));
+  const lift = gone ? ease(4.9, 5.75, t) : 1, press = ease(5.8, 6.0, t) * (1 - ease(6.05, 6.25, t));
+  const ring = gone ? ease(6.0, 6.6, t) : 1, tick = gone ? ease(6.45, 6.85, t) : 1;
+  // where the phone is: flat on its drawing, or lifted off to the right, or on its way out
+  const c = Math.cos(PAD.r), s = Math.sin(PAD.r), hx = PAD.x + SK.x * c - SK.y * s, hy = PAD.y + SK.x * s + SK.y * c;
+  const px = lerp(hx, 838, lift) + 260 * away, py = lerp(hy, 268, lift) - 520 * away + 2.5 * cyc(t, 1) * lift, rot = lerp(PAD.r, .1, lift) + .15 * away, sc = lerp(1, 1.16, lift) * (1 + .1 * away);
+  const place = (fn) => { g.save(); g.translate(px, py); g.rotate(rot); g.scale(sc, sc); fn(); g.restore(); };
+  if (!gone || t > DAY[0][0]) {
+    if (lift > 0) { g.save(); g.globalAlpha = .5 * Math.min(1, lift * 4) * (1 - ease(.35, .8, away)); g.translate(px + (18 + 40 * away) * lift, py + (24 + 60 * away) * lift); g.rotate(rot); g.scale(sc, sc); g.drawImage(SHADOW, -W / 2, -H / 2, W, H); g.restore(); }
+    if (gone && t < DAY[1][1]) { g.save(); edgeClip(x1); place(() => phone(g, 0, 0, 0, 0)); g.restore(); }
+    if (!gone) place(() => phone(g, 1, 0, 1, 1));
+    else if (t > DAY[1][0]) { g.save(); if (t < DAY[1][1]) edgeClip(x2); place(() => phone(g, 1, press, ring, tick)); g.restore(); }
+  }
+  // evening falls between the two days, then the light comes back
+  const dusk = ease(2.0, 2.7, t) * (1 - ease(5.0, 6.0, t));
+  if (dusk) { g.save(); g.globalCompositeOperation = 'multiply'; g.globalAlpha = .19 * dusk; g.fillStyle = '#6E5A90'; g.fillRect(0, 0, W, H); g.restore(); }
+  for (const [i, x] of [[0, x1], [1, x2]]) {
+    const [a, b] = DAY[i], v = ease(a, a + .35, t) * (1 - ease(b - .35, b, t));
+    if (v) { g.save(); g.globalCompositeOperation = 'soft-light'; g.globalAlpha = v; g.drawImage(PANES, x - W / 2, 0, W, H); g.globalCompositeOperation = 'screen'; g.globalAlpha = .22 * v; g.drawImage(PANES, x - W / 2, 0, W, H); g.restore(); }
+  }
+  stamp(WORDS);
+}
+
+document.fonts.ready.then(() => {
+  prepare(); draw(+(Q.get('t') || 0)); document.title = 'ready';
+  if (!Q.has('rec') && !Q.has('t')) { const t0 = performance.now(); (function go(n) { draw((n - t0) / 1000); requestAnimationFrame(go); })(t0); }
+}).catch((e) => { document.title = 'ERR ' + e.message; });
+</script></body></html>

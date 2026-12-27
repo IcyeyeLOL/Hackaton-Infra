@@ -1,0 +1,6 @@
+{
+  "name": "new-card",
+  "width": 960, "height": 540, "scale": 2, "stillScale": 4,
+  "fps": 24, "seconds": 12, "loop": true,
+  "gifFps": 12, "gifWidth": 720, "gifFocus": null
+}

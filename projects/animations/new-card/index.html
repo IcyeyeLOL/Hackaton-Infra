@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>loading</title>
+<!-- A Jacquard loom: the holes in the card are the picture in the cloth. New card, new cloth, same loom. Idea and words: BRIEF.md -->
+<style>html,body{margin:0;overflow:hidden;background:#F2ADA4}canvas{display:block}</style></head>
+<body><canvas id="c" role="img" aria-label="A loom reads one punched card after another. Each card has a picture made of holes, and the loom weaves that picture into the cloth. New hackathon. Same setup."></canvas>
+<script>
+// DUR, W and H must match seconds, width and height in anim.json
+const Q = new URLSearchParams(location.search), DUR = 12, W = 960, H = 540;
+const cv = document.getElementById('c'), DPR = Math.max(1, devicePixelRatio || 1);
+cv.width = W * DPR; cv.height = H * DPR;
+cv.style.cssText = Q.has('rec') ? `width:${W}px;height:${H}px` : `width:100%;max-width:${W}px;height:auto`;
+const g = cv.getContext('2d');
+
+// ---- helpers
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), lerp = (a, b, k) => a + (b - a) * k;
+const ease = (a, b, t) => { const k = clamp((t - a) / (b - a)); return k * k * k * (k * (k * 6 - 15) + 10); };
+const seeded = (s) => () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+const mod = (a, n) => ((a % n) + n) % n;
+const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+const shade = (h, k) => `rgb(${rgb(h).map((v) => Math.round(clamp(k < 0 ? v * (1 + k) : v + (255 - v) * k, 0, 255))).join()})`;
+const layer = (w, h, paint) => { const c = document.createElement('canvas'); c.width = Math.round(w * DPR); c.height = Math.round(h * DPR); const x = c.getContext('2d'); x.scale(DPR, DPR); paint(x); return c; };
+const box = (x, l, t, w, h, r) => { x.beginPath(); x.roundRect(l, t, w, h, r); };
+const shadow = (x, blur, dx, dy, colour) => { x.shadowBlur = blur * DPR; x.shadowOffsetX = dx * DPR; x.shadowOffsetY = dy * DPR; x.shadowColor = colour; };
+const calm = (x) => shadow(x, 0, 0, 0, 'transparent');
+
+// ---- colours and measures
+const INDIGO = '#26358A', SAFFRON = '#EDB13F', VERMILION = '#D9432C', WOOL = '#F3EAD6', WALL = '#F2ADA4', WALNUT = '#6B4029', BRASS = '#D7A244', DARK = '#1C1838', INK = '#1B1F55', CARD = '#EFD6A0';
+const CELL = 9, COLS = 48, ROWS = 16, FX = 474, FW = CELL * COLS, FELL = 240, GAP = 36, MID = FX + FW / 2;   // cloth: 48 x 16 cells per band, starts at FELL
+const PITCH = 149, CW = 132, CH = 112, CY = 20, HOLE = 7.5;                                                   // cards
+const PER = DUR / 3, START = 3.4, MOVE = [.05, .65], WEAVE = .78, PASS = .44, STEP = .58, BEAT = [.36, .74];      // seconds inside one card's turn. The push down starts late in a pass and ends in the next one
+
+// ---- the three pictures, 14 x 12. The same dots make the holes and the cloth
+const EVENTS = [
+  { base: INDIGO, thread: WOOL, dots: `
+..##########..
+.############.
+####......####
+###..#..#..###
+###..#..#..###
+....######....
+...###..###...
+..###....###..
+..###....###..
+.#####..#####.
+.############.
+.############.` },
+  { base: SAFFRON, thread: '#1D2A7C', dots: `
+##############
+#.#.#.########
+##############
+#............#
+#...#........#
+#...##.......#
+#...###......#
+#...####.....#
+#...#####....#
+#...###......#
+#...#..#.....#
+##############` },
+  { base: VERMILION, thread: WOOL, dots: `
+.....####.....
+......##...#..
+....######.##.
+..###....###..
+.##........##.
+.#.......#..#.
+##......#...##
+##.....#....##
+##.....#....##
+.##........##.
+..###....###..
+....######....` },
+].map((e) => ({ ...e, dots: e.dots.trim().split('\n').map((r) => [...r].map((c) => c === '#')) }));
+// cloth cell -> which thread is on top. Row 0 is the top row, woven last.
+const cell = (e, row, col) => { const m = e.dots[row - 3]?.[(col % 16) - 1]; return row === 0 ? 'stripe' : row === 1 ? (col % 4 < 2 ? 'thread' : 'base') : m ? 'thread' : 'base'; };
+
+// ---- cloth, drawn thread by thread
+const CLOTH = EVENTS.map((e, n) => layer(FW, ROWS * CELL, (x) => {
+  const rnd = seeded(40 + n), bw = 4.5, bh = 3, colour = { base: e.base, thread: e.thread, stripe: n === 1 ? VERMILION : SAFFRON };
+  x.fillStyle = shade(e.base, -.45); x.fillRect(0, 0, FW, ROWS * CELL);
+  for (let j = 0; j < ROWS * 3; j++) for (let i = -1; i <= COLS * 2; i++) {
+    const l = i * bw + (j % 3) * 1.5, c = clamp(Math.floor((l + bw / 2) / CELL), 0, COLS - 1), k = cell(e, Math.floor(j / 3), c), up = k === 'thread' && e.thread === WOOL ? .06 : 0;
+    x.fillStyle = shade(colour[k], (rnd() - .5) * .16 + up); box(x, l + .2, j * bh + .2, bw - .35, bh - .35, 1.1); x.fill();
+    x.fillStyle = 'rgba(255,255,255,.2)'; x.fillRect(l + 1, j * bh + .55, bw - 2, .5);
+    x.fillStyle = 'rgba(20,10,40,.2)'; x.fillRect(l + .8, j * bh + bh - .85, bw - 1.6, .55);
+  }
+}));
+
+// ---- a punched card. Real holes: the dark inside of the loom shows through
+const CARDS = EVENTS.map((e, n) => layer(CW + 8, CH + 10, (x) => {
+  const rnd = seeded(90 + n); x.translate(3, 2);
+  shadow(x, 5, 1.5, 3, 'rgba(0,0,0,.5)');
+  x.beginPath(); x.moveTo(12, 0); x.lineTo(CW - 3, 0); x.quadraticCurveTo(CW, 0, CW, 3); x.lineTo(CW, CH - 3); x.quadraticCurveTo(CW, CH, CW - 3, CH); x.lineTo(3, CH); x.quadraticCurveTo(0, CH, 0, CH - 3); x.lineTo(0, 12); x.closePath();
+  const f = x.createLinearGradient(0, 0, CW, CH); f.addColorStop(0, shade(CARD, .25)); f.addColorStop(1, shade(CARD, -.07)); x.fillStyle = f; x.fill(); calm(x);
+  x.save(); x.clip();
+  for (let i = 0; i < 240; i++) { x.fillStyle = `rgba(110,70,20,${.03 + rnd() * .06})`; x.fillRect(rnd() * CW, rnd() * CH, 1 + rnd() * 7, .5); }
+  x.fillStyle = e.base; x.fillRect(0, 0, CW, 9); x.restore();
+  const l = (CW - 13 * HOLE) / 2, t = 19.5;
+  x.globalCompositeOperation = 'destination-out';
+  e.dots.forEach((r, j) => r.forEach((on, i) => { if (on) { x.beginPath(); x.arc(l + i * HOLE, t + j * HOLE, 3.1, 0, 7); x.fill(); } }));
+  for (const [i, j] of [[6, 30], [6, CH - 16], [CW - 6, 30], [CW - 6, CH - 16]]) { x.beginPath(); x.arc(i, j, 2.2, 0, 7); x.fill(); }
+  x.globalCompositeOperation = 'source-over';
+  x.strokeStyle = 'rgba(90,55,15,.55)'; x.lineWidth = .7;
+  e.dots.forEach((r, j) => r.forEach((on, i) => { if (on) { x.beginPath(); x.arc(l + i * HOLE, t + j * HOLE, 3.1, Math.PI * .95, Math.PI * 1.75); x.stroke(); } }));
+}));
+
+// ---- wood and brass
+function wood(x, l, t, w, h, seed, along) {
+  const rnd = seeded(seed), f = along ? x.createLinearGradient(0, t, 0, t + h) : x.createLinearGradient(l, 0, l + w, 0);
+  f.addColorStop(0, shade(WALNUT, .2)); f.addColorStop(.35, WALNUT); f.addColorStop(1, shade(WALNUT, -.38));
+  x.save(); x.beginPath(); x.rect(l, t, w, h); x.clip(); x.fillStyle = f; x.fillRect(l, t, w, h); x.lineWidth = .7;
+  for (let i = 0; i < (along ? h : w) * 1.5; i++) {
+    const p = rnd() * (along ? h : w), a = rnd() * (along ? w : h), len = 40 + rnd() * 200, b = (rnd() - .5) * 3;
+    x.strokeStyle = rnd() < .7 ? `rgba(38,16,8,${.1 + rnd() * .2})` : `rgba(255,205,150,${.05 + rnd() * .1})`;
+    x.beginPath(); if (along) { x.moveTo(l + a, t + p); x.quadraticCurveTo(l + a + len / 2, t + p + b, l + a + len, t + p); } else { x.moveTo(l + p, t + a); x.quadraticCurveTo(l + p + b, t + a + len / 2, l + p, t + a + len); } x.stroke();
+  }
+  x.restore();
+}
+function brass(x, l, t, w, h, r) {
+  const f = x.createLinearGradient(l, t, l, t + h); f.addColorStop(0, '#F8DC95'); f.addColorStop(.3, BRASS); f.addColorStop(.75, '#B27B28'); f.addColorStop(1, '#8A5A1B');
+  x.fillStyle = f; box(x, l, t, w, h, r); x.fill(); x.strokeStyle = 'rgba(255,245,210,.65)'; x.lineWidth = .8; box(x, l + .6, t + .6, w - 1.2, h - 1.2, r); x.stroke();
+}
+
+// ---- everything that never moves, in two layers: behind the moving parts, and in front of them
+const BACK = layer(W, H, (x) => {
+  const f = x.createRadialGradient(170, 60, 40, 300, 240, 760); f.addColorStop(0, shade(WALL, .3)); f.addColorStop(.45, WALL); f.addColorStop(1, shade(WALL, -.13)); x.fillStyle = f; x.fillRect(0, 0, W, H);
+  const rnd = seeded(3); for (let i = 0; i < 26000; i++) { x.fillStyle = rnd() < .5 ? 'rgba(255,255,255,.07)' : 'rgba(130,20,40,.045)'; x.fillRect(rnd() * W, rnd() * H, .5 + rnd() * .7, .5 + rnd() * .7); }   // plaster
+  shadow(x, 34, 16, 14, 'rgba(90,18,34,.42)'); x.fillStyle = DARK; x.fillRect(FX - 26, 0, 484, H); calm(x);   // the loom's shadow on the wall
+  const d = x.createLinearGradient(0, 0, 0, FELL); d.addColorStop(0, '#120F27'); d.addColorStop(.6, DARK); d.addColorStop(1, '#2B2552'); x.fillStyle = d; x.fillRect(FX - 26, 0, 484, FELL + 4);
+});
+const FRONT = layer(W, H, (x) => {
+  for (const [l, dx] of [[FX - 28, 5], [FX + FW + 6, -5]]) { shadow(x, 9, dx, 2, 'rgba(10,5,25,.55)'); x.fillStyle = WALNUT; x.fillRect(l, 0, 22, H); calm(x); wood(x, l, 0, 22, H, 11 + l, false); }
+  shadow(x, 8, 0, 4, 'rgba(0,0,0,.55)'); x.fillStyle = WALNUT; x.fillRect(FX - 34, 0, 500, 11); calm(x); wood(x, FX - 34, 0, 500, 11, 5, true);
+  // the reader: a brass frame the cards run under
+  const l = MID - CW / 2 - 9, t = CY - 6, w = CW + 18, h = CH + 13;
+  x.save(); shadow(x, 7, 2, 4, 'rgba(0,0,0,.6)'); x.beginPath(); x.roundRect(l, t, w, h, 5); x.roundRect(l + 7, t + 6, w - 14, h - 12, 2); x.fillStyle = BRASS; x.fill('evenodd'); x.restore();
+  x.save(); x.beginPath(); x.roundRect(l, t, w, h, 5); x.roundRect(l + 7, t + 6, w - 14, h - 12, 2); x.clip('evenodd'); brass(x, l, t, w, h, 5); x.restore();
+  x.strokeStyle = 'rgba(70,38,8,.6)'; x.lineWidth = .8; box(x, l + 7, t + 6, w - 14, h - 12, 2); x.stroke();
+  // the board the cords hang from
+  shadow(x, 5, 0, 3, 'rgba(0,0,0,.55)'); x.fillStyle = BRASS; box(x, MID - 74, t + h - 2, 148, 8, 2); x.fill(); calm(x); brass(x, MID - 74, t + h - 2, 148, 8, 2);
+});
+// light on the cloth: soft folds that stay while the cloth runs through
+const FOLDS = layer(FW, H - FELL, (x) => {
+  for (let i = 0; i < FW; i += 2) { const v = Math.sin(i / 31) * .55 + Math.sin(i / 74 + 1.3) * .45; x.fillStyle = v > 0 ? `rgba(255,248,235,${v * .1})` : `rgba(22,8,46,${-v * .2})`; x.fillRect(i, 0, 2, H - FELL); }
+  const top = x.createLinearGradient(0, 0, 0, 26); top.addColorStop(0, 'rgba(18,10,45,.42)'); top.addColorStop(1, 'rgba(18,10,45,0)'); x.fillStyle = top; x.fillRect(0, 0, FW, 26);
+  for (const [a, b] of [[0, 16], [FW, FW - 16]]) { const s = x.createLinearGradient(a, 0, b, 0); s.addColorStop(0, 'rgba(18,8,40,.42)'); s.addColorStop(1, 'rgba(18,8,40,0)'); x.fillStyle = s; x.fillRect(Math.min(a, b), 0, 16, H - FELL); }
+});
+const REED = layer(FW + 20, 34, (x) => {
+  x.fillStyle = 'rgba(214,220,235,.8)'; for (let i = 0; i < 96; i++) x.fillRect(10 + i * 4.5 + 2, 17, .8, 12);
+  shadow(x, 6, 0, 4, 'rgba(0,0,0,.55)'); x.fillStyle = WALNUT; x.fillRect(2, 1, FW + 16, 17); calm(x); wood(x, 2, 1, FW + 16, 17, 71, true);
+  x.fillStyle = 'rgba(255,220,170,.35)'; x.fillRect(2, 1, FW + 16, .9);
+  brass(x, 8, 5, 26, 9, 2); brass(x, FW - 14, 5, 26, 9, 2);
+});
+const BOATS = EVENTS.map((e) => layer(132, 40, (x) => {   // the shuttle with this event's thread
+  x.translate(6, 7); shadow(x, 6, 1, 4, 'rgba(0,0,0,.6)');
+  const hull = () => { x.beginPath(); x.moveTo(0, 13); x.quadraticCurveTo(16, 0, 34, 0); x.lineTo(86, 0); x.quadraticCurveTo(104, 0, 120, 13); x.quadraticCurveTo(104, 26, 86, 26); x.lineTo(34, 26); x.quadraticCurveTo(16, 26, 0, 13); x.closePath(); };
+  hull(); x.fillStyle = '#C98B4E'; x.fill(); calm(x); x.save(); hull(); x.clip();
+  const f = x.createLinearGradient(0, 0, 0, 26); f.addColorStop(0, '#EDBE85'); f.addColorStop(.5, '#C98B4E'); f.addColorStop(1, '#8D5727'); x.fillStyle = f; x.fillRect(0, 0, 120, 26);
+  x.fillStyle = '#C9CED8'; x.beginPath(); x.moveTo(0, 13); x.lineTo(15, 3); x.lineTo(15, 23); x.fill(); x.beginPath(); x.moveTo(120, 13); x.lineTo(105, 3); x.lineTo(105, 23); x.fill(); x.restore();
+  x.fillStyle = '#3B2012'; box(x, 28, 5.5, 64, 15, 7); x.fill();
+  x.save(); box(x, 33, 7, 54, 12, 5); x.clip(); x.fillStyle = e.base; x.fillRect(33, 7, 54, 12);
+  for (let i = 0; i < 20; i++) { x.strokeStyle = i % 2 ? shade(e.base, .3) : shade(e.base, -.25); x.lineWidth = 1.2; x.beginPath(); x.moveTo(33 + i * 2.8, 6); x.lineTo(35.5 + i * 2.8, 20); x.stroke(); }
+  x.fillStyle = 'rgba(255,255,255,.25)'; x.fillRect(33, 8.5, 54, 2); x.restore();
+}));
+
+// ---- words never move
+const WORDS = layer(W, H, (x) => {
+  x.fillStyle = INK; x.textBaseline = 'alphabetic';
+  x.font = '700 51px Bahnschrift, "Segoe UI", sans-serif'; x.fillText('New hackathon.', 44, 198); x.fillText('Same setup.', 44, 257);
+  x.font = '400 30px Bahnschrift, "Segoe UI", sans-serif'; ["Each event's rules go in", 'like a new card.', 'The tools stay the same.'].forEach((s, i) => x.fillText(s, 46, 318 + i * 39));
+});
+
+// ---- the picture at any moment
+function draw(sec) {
+  const T = mod(sec, DUR) + START, k = Math.floor(T / PER), u = T - k * PER, now = EVENTS[mod(k, 3)];
+  // four passes of the shuttle: how far each one has come, and how many rows are pushed down
+  const passes = [0, 1, 2, 3].map((n) => { const v = u - WEAVE - n * STEP; return { n, across: ease(0, PASS, v), down: ease(...BEAT, v), hit: Math.sin(Math.PI * clamp((v - BEAT[0]) / (BEAT[1] - BEAT[0]))) }; });
+  const rows = passes.reduce((sum, p) => sum + 4 * p.down, 0), run = passes.reduce((x, p) => (p.n % 2 ? x - p.across : x + p.across), 0);
+  g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(BACK, 0, 0); g.setTransform(DPR, 0, 0, DPR, 0, 0);
+
+  // cards, laced together, run from right to left
+  const at = k - 1 + ease(...MOVE, u);
+  g.save(); g.beginPath(); g.rect(FX - 6, 0, 444, 186); g.clip();
+  for (let j = Math.floor(at) - 2; j <= at + 3; j++) {
+    const l = MID + (j - at) * PITCH - CW / 2; if (l > FX + FW + 20 || l < FX - 160) continue;
+    g.strokeStyle = '#C9B48A'; g.lineWidth = 1.3;
+    for (const y of [CY + 30, CY + CH - 16]) { g.beginPath(); g.moveTo(l + CW - 6, y); g.quadraticCurveTo(l + CW + (PITCH - CW) / 2, y + 4, l + PITCH + 6, y); g.stroke(); }
+    g.drawImage(CARDS[mod(j, 3)], l - 3, CY - 2, CW + 8, CH + 10);
+  }
+  for (const [a, b] of [[FX - 6, FX + 30], [FX + FW + 6, FX + FW - 30]]) { const f = g.createLinearGradient(a, 0, b, 0); f.addColorStop(0, 'rgba(14,10,32,.8)'); f.addColorStop(1, 'rgba(14,10,32,0)'); g.fillStyle = f; g.fillRect(Math.min(a, b), 0, 36, 146); }
+  g.restore();
+
+  // cords: one per column of cloth. The ones the card pulls light up
+  const beat = 5 * Math.max(...passes.map((p) => p.hit));
+  for (let i = 0; i < COLS; i++) {
+    let lit = 0;
+    for (let n = 0; n < 4; n++) {
+      const a = WEAVE + n * STEP, on = [0, 1, 2, 3].some((r) => cell(now, 15 - 4 * n - r, i) === 'thread' && 15 - 4 * n - r > 1);
+      if (on) lit = Math.max(lit, ease(a - .16, a + .02, u) * (1 - ease(a + STEP - .1, a + STEP + .1, u)));
+    }
+    g.strokeStyle = `rgba(${Math.round(lerp(190, 255, lit))},${Math.round(lerp(178, 214, lit))},${Math.round(lerp(196, 120, lit))},${lerp(.34, 1, lit)})`; g.lineWidth = lerp(.8, 1.5, lit);
+    g.beginPath(); g.moveTo(MID - 66 + i * 132 / 47, 144); g.bezierCurveTo(MID - 66 + i * 132 / 47, 162, FX + 4.5 + i * CELL, 160, FX + 4.5 + i * CELL, 190 + beat); g.stroke();
+  }
+
+  // cloth: finished bands run down, the new one grows at the top
+  const top = FELL + (rows - ROWS) * CELL;
+  g.save(); g.beginPath(); g.rect(FX, FELL, FW, H - FELL);
+  for (const p of passes) if (p.across > 0 && p.down < 1) { const h = GAP * (1 - (rows - 4 * p.n) / 4); if (h > 0) g.rect(FX + (p.n % 2 ? (1 - p.across) * FW : 0), FELL - h, p.across * FW, h + .5); }
+  g.clip();
+  for (let n = 0; n < 4; n++) { const y = top + n * ROWS * CELL; if (y < H) g.drawImage(CLOTH[mod(k - n, 3)], FX, y, FW, ROWS * CELL); }
+  g.restore();
+  g.drawImage(FOLDS, FX, FELL, FW, H - FELL);
+
+  // bare warp in the gap, half of it over the shuttle, half under it
+  const warp = (odd) => { for (let i = odd; i < 96; i += 2) { g.fillStyle = odd ? 'rgba(243,234,214,.62)' : 'rgba(243,234,214,.36)'; g.fillRect(FX + i * 4.5 + 1.9, 206 + beat, .95, FELL - 206 - beat); } };
+  warp(0);
+  const swap = ease(MOVE[0] + .15, MOVE[0] + .45, u), boat = (n) => g.drawImage(BOATS[mod(n, 3)], FX + lerp(66, FW - 66, run) - 66, 222 - 20, 132, 40);   // new card, new thread
+  if (swap < 1) boat(k - 1); if (swap > 0) { g.globalAlpha = swap; boat(k); g.globalAlpha = 1; }
+  warp(1);
+  g.drawImage(REED, FX - 10, 187 + beat, FW + 20, 34);
+  g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(FRONT, 0, 0); g.drawImage(WORDS, 0, 0);
+}
+
+document.fonts.ready.then(() => {
+  draw(+(Q.get('t') || 0)); document.title = 'ready';
+  if (!Q.has('rec') && !Q.has('t') && !matchMedia('(prefers-reduced-motion: reduce)').matches) { const t0 = performance.now(); (function go(n) { draw((n - t0) / 1000); requestAnimationFrame(go); })(t0); }
+}).catch((e) => { document.title = 'ERR ' + e.message; });
+</script></body></html>

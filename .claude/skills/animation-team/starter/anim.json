@@ -1,0 +1,6 @@
+{
+  "name": "my-animation",
+  "width": 540, "height": 540, "scale": 2, "stillScale": 4,
+  "fps": 24, "seconds": 8, "loop": true,
+  "gifFps": 12, "gifWidth": 540, "gifFocus": null
+}

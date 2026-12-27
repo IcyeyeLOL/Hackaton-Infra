@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>loading</title>
+<!-- Baggage X-ray: the suitcase is your repository. The scanner sees the key inside and the gate stays shut until it is out. Idea and words: BRIEF.md -->
+<style>html,body{margin:0;overflow:hidden;background:#D6E4F4}canvas{display:block}</style></head>
+<body><canvas id="c" role="img" aria-label="Suitcases pass through an airport X-ray. In one of them the scanner finds a key. The gate stays shut until a hook has lifted the key out. Finds the key before you push."></canvas>
+<script>
+// DUR, W and H must match seconds, width and height in anim.json
+const Q = new URLSearchParams(location.search), DUR = 9, W = 540, H = 540, TAU = Math.PI * 2;
+const cv = document.getElementById('c'), DPR = Math.max(1, devicePixelRatio || 1);
+cv.width = W * DPR; cv.height = H * DPR;
+cv.style.cssText = Q.has('rec') ? `width:${W}px;height:${H}px` : `width:100%;max-width:${W}px;height:auto`;
+const g = cv.getContext('2d');
+
+// ---- helpers
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), lerp = (a, b, k) => a + (b - a) * k, mod = (a, n) => ((a % n) + n) % n;
+const ease = (a, b, t) => { const k = clamp((t - a) / (b - a)); return k * k * k * (k * (k * 6 - 15) + 10); };
+const seeded = (s) => () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+const tint = (h, a) => `rgba(${rgb(h).join()},${a})`;
+const shade = (h, k) => `rgb(${rgb(h).map((v) => Math.round(clamp(k < 0 ? v * (1 + k) : v + (255 - v) * k, 0, 255))).join()})`;
+const mix = (a, b, k) => { const p = rgb(a), q = rgb(b); return `rgb(${p.map((v, i) => Math.round(lerp(v, q[i], k))).join()})`; };
+const layer = (w, h, paint) => { const c = document.createElement('canvas'); c.width = Math.round(w * DPR); c.height = Math.round(h * DPR); const x = c.getContext('2d'); x.scale(DPR, DPR); paint(x); return c; };
+const box = (x, l, t, w, h, r) => { x.beginPath(); x.roundRect(l, t, w, h, r); };
+const shadow = (x, blur, dx, dy, colour) => { x.shadowBlur = blur * DPR; x.shadowOffsetX = dx * DPR; x.shadowOffsetY = dy * DPR; x.shadowColor = colour; };
+const calm = (x) => shadow(x, 0, 0, 0, 'transparent');
+
+// ---- colours: what a baggage X-ray shows. Orange is soft, green is mixed, blue is metal
+const SOFT = '#F0861C', MIXED = '#2F9E62', METAL = '#1C5FC4', DENSE = '#0E2C74', SCREEN = '#F8FBFF', GRAPHITE = '#2A3442', INK = '#17202C', STOP = '#DE2B2B', GO = '#16A05D', ICE = '#D6E4F4';
+const WIN = { l: 141, t: 66, w: 258, h: 238 }, MID = 270, FLOOR = 304, BAG = { w: 184, h: 158 }, GATE = 436;   // window, belt height, suitcase, gate
+const NEXT = 270, PASSED = 370, LOOP = NEXT + PASSED;     // gap to the suitcase waiting on the left, and to the one that is through the gate and out of sight
+
+// ---- the key, pointing right, its ring at 0,0
+function key(x, fill, line) {
+  const ring = () => { x.beginPath(); x.arc(0, 0, 19, 0, TAU); x.moveTo(6.5, 0); x.arc(-3, 0, 9.5, 0, TAU, true); };
+  const shaft = () => { x.beginPath(); x.moveTo(16, -5); x.lineTo(80, -5); x.lineTo(84, 0); x.lineTo(80, 5); x.lineTo(75, 5); x.lineTo(75, 19); x.lineTo(67, 19); x.lineTo(67, 12); x.lineTo(61, 12); x.lineTo(61, 21); x.lineTo(52, 21); x.lineTo(52, 5); x.lineTo(16, 5); };
+  if (line) { x.strokeStyle = line; x.lineWidth = 2; ring(); x.stroke(); shaft(); x.stroke(); }
+  x.fillStyle = fill; ring(); x.fill('evenodd'); calm(x); shaft(); x.fill();
+}
+
+// ---- suitcases from outside. 0,0 is the bottom centre
+const outside = (colour) => layer(BAG.w + 40, BAG.h + 60, (x) => {
+  x.translate(BAG.w / 2 + 20, BAG.h + 46); const l = -BAG.w / 2, t = -BAG.h - 8;
+  x.strokeStyle = '#39424F'; x.lineWidth = 7; x.lineJoin = 'round'; x.beginPath(); x.moveTo(-26, t + 3); x.lineTo(-26, t - 15); x.lineTo(26, t - 15); x.lineTo(26, t + 3); x.stroke();
+  x.strokeStyle = '#75808F'; x.lineWidth = 1.6; x.beginPath(); x.moveTo(-28, t + 1); x.lineTo(-28, t - 17); x.lineTo(24, t - 17); x.stroke();
+  for (const w of [-62, 62]) { x.fillStyle = '#1B222C'; box(x, w - 11, -13, 22, 13, 5); x.fill(); x.fillStyle = '#5A6675'; x.beginPath(); x.arc(w, -6, 3, 0, TAU); x.fill(); }
+  shadow(x, 10, 0, 5, 'rgba(23,32,44,.35)'); x.fillStyle = colour; box(x, l, t, BAG.w, BAG.h, 20); x.fill(); calm(x);
+  x.save(); box(x, l, t, BAG.w, BAG.h, 20); x.clip();
+  const f = x.createLinearGradient(l, t, l + BAG.w, t + BAG.h); f.addColorStop(0, shade(colour, .28)); f.addColorStop(.45, colour); f.addColorStop(1, shade(colour, -.24)); x.fillStyle = f; x.fillRect(l, t, BAG.w, BAG.h);
+  for (let i = 0; i < 9; i++) { const a = l + 15 + i * 19.3; x.fillStyle = 'rgba(0,0,0,.15)'; x.fillRect(a, t, 3, BAG.h); x.fillStyle = 'rgba(255,255,255,.2)'; x.fillRect(a + 3, t, 1.6, BAG.h); }
+  x.fillStyle = 'rgba(0,0,0,.25)'; x.fillRect(l, t + BAG.h * .5 - 2, BAG.w, 4); x.restore();
+  for (const w of [-50, 50]) { x.fillStyle = '#D9DEE6'; box(x, w - 9, t + BAG.h * .5 - 8, 18, 16, 3); x.fill(); x.fillStyle = '#8A94A3'; x.fillRect(w - 5, t + BAG.h * .5 - 1.2, 10, 2.4); }
+  // a round sticker with the branch sign: this suitcase is a repository
+  const s = t + 43; x.fillStyle = '#FFFFFF'; x.beginPath(); x.arc(0, s, 26, 0, TAU); x.fill();
+  x.strokeStyle = INK; x.lineWidth = 4; x.lineCap = 'round'; x.beginPath(); x.moveTo(-8, s - 11); x.lineTo(-8, s + 11); x.moveTo(9, s - 9); x.quadraticCurveTo(9, s + 3, -8, s + 4); x.stroke();
+  for (const [a, b] of [[-8, s - 13], [-8, s + 13], [9, s - 11]]) { x.fillStyle = '#FFFFFF'; x.beginPath(); x.arc(a, b, 5.6, 0, TAU); x.fill(); x.lineWidth = 3.4; x.stroke(); }
+});
+const COAT = { stop: '#EE7A1B', clean: '#2C6BD8' }, OUT = { stop: outside(COAT.stop), clean: outside(COAT.clean) };
+
+// ---- the same suitcases in the X-ray. Every thing is see-through, and where two lie on each other it gets darker
+function glass(x, colour, path, a = .3, rim = .75, w = 1.8) { x.beginPath(); path(); x.fillStyle = tint(colour, a); x.fill('evenodd'); x.strokeStyle = tint(colour, rim); x.lineWidth = w; x.stroke(); }
+function shell(x) {
+  const l = -BAG.w / 2, t = -BAG.h - 8;
+  glass(x, METAL, () => { x.rect(-29, t - 18, 6, 20); x.rect(23, t - 18, 6, 20); x.rect(-23, t - 18, 46, 6); }, .5, .8, 1);
+  glass(x, SOFT, () => { x.roundRect(l, t, BAG.w, BAG.h, 20); x.roundRect(l + 7, t + 7, BAG.w - 14, BAG.h - 14, 14); }, .55, .85, 1.5);
+  glass(x, SOFT, () => x.roundRect(l + 7, t + 7, BAG.w - 14, BAG.h - 14, 14), .17, .2, .8);
+  x.strokeStyle = tint(METAL, .5); x.lineWidth = 1.6; x.setLineDash([2.4, 2.4]); x.beginPath(); x.moveTo(l + 4, t + BAG.h * .5); x.lineTo(l + BAG.w - 4, t + BAG.h * .5); x.stroke(); x.setLineDash([]);
+  for (const w of [-62, 62]) glass(x, METAL, () => { x.roundRect(w - 11, -13, 22, 13, 5); x.moveTo(w + 3, -6); x.arc(w, -6, 3, 0, TAU, true); }, .5, .85, 1.2);
+}
+function folder(x, l, t, w, h, a) { x.save(); x.translate(l, t); x.rotate(a); glass(x, SOFT, () => { x.moveTo(0, 6); x.lineTo(0, h); x.lineTo(w, h); x.lineTo(w, 8); x.lineTo(w * .46, 8); x.lineTo(w * .38, 0); x.lineTo(4, 0); x.closePath(); }, .5, .95); glass(x, SOFT, () => x.rect(0, 16, w, h - 16), .24, .5, 1); x.restore(); }
+function page(x, l, t, a, seed) {   // a page of code: lines of different length
+  const rnd = seeded(seed); x.save(); x.translate(l, t); x.rotate(a); glass(x, MIXED, () => x.roundRect(0, 0, 54, 70, 3), .34, .9, 1.6);
+  for (let i = 0; i < 8; i++) { const d = [0, 6, 12, 12, 6, 12, 6, 0][i]; x.fillStyle = tint(MIXED, .95); x.fillRect(7 + d, 9 + i * 7.2, 12 + rnd() * (27 - d), 2.6); } x.restore();
+}
+function laptop(x, l, t, w) {
+  glass(x, METAL, () => x.roundRect(l, t, w, 62, 5), .24, .9, 1.8); glass(x, METAL, () => x.roundRect(l + 6, t + 6, w - 12, 42, 2), .14, .45, .9);
+  x.fillStyle = tint(METAL, .55); for (let j = 0; j < 3; j++) for (let i = 0; i < 11; i++) x.fillRect(l + 11 + i * ((w - 22) / 11), t + 11 + j * 8, (w - 22) / 11 - 2.6, 5); x.fillRect(l + w / 2 - 16, t + 36, 32, 8);
+}
+const xray = (clean) => layer(BAG.w + 40, BAG.h + 60, (x) => {
+  x.translate(BAG.w / 2 + 20, BAG.h + 46); x.globalCompositeOperation = 'multiply'; shell(x);
+  if (clean) { folder(x, -72, -150, 84, 60, -.03); page(x, 12, -152, .07, 5); laptop(x, -70, -79, 104); page(x, 24, -88, -.1, 9); }
+  else { page(x, -76, -152, -.06, 3); page(x, 20, -156, .09, 4); folder(x, -70, -72, 78, 56, .02); laptop(x, -34, -80, 108); }
+});
+const IN = { stop: xray(false), clean: xray(true) };
+const REST = { x: -32, y: -100, a: -.2 };                // where the key lies in the suitcase
+const KEYS = ['xray', 'brass'].map((look) => layer(130, 60, (x) => {
+  x.translate(26, 27);
+  if (look === 'xray') { key(x, DENSE); x.globalCompositeOperation = 'source-atop'; const f = x.createLinearGradient(0, -20, 0, 22); f.addColorStop(0, 'rgba(80,140,240,.5)'); f.addColorStop(.5, 'rgba(14,44,116,0)'); f.addColorStop(1, 'rgba(4,14,50,.5)'); x.fillStyle = f; x.fillRect(-26, -27, 130, 60); }
+  else { shadow(x, 5, 1, 3, 'rgba(23,32,44,.4)'); const f = x.createLinearGradient(0, -20, 0, 22); f.addColorStop(0, '#FBE3A0'); f.addColorStop(.45, '#E0AC45'); f.addColorStop(1, '#9A6A1C'); key(x, f, '#7E5414'); }
+}));
+
+// ---- things that never move
+const WALLS = layer(W, H, (x) => {
+  const f = x.createRadialGradient(270, 150, 60, 270, 220, 480); f.addColorStop(0, '#EAF2FB'); f.addColorStop(1, '#BFD3EA'); x.fillStyle = f; x.fillRect(0, 0, W, H);
+  x.fillStyle = 'rgba(23,32,44,.12)'; x.fillRect(0, 332, W, 10);
+  x.fillStyle = '#FFFFFF'; x.fillRect(0, 338, W, 202);
+});
+const MACHINE = layer(W, H, (x) => {                     // the scanner with a hole where the screen is
+  const hole = () => { box(x, 119, 36, 302, 300, 24); x.roundRect(WIN.l, WIN.t, WIN.w, WIN.h, 10); };
+  shadow(x, 22, 0, 10, 'rgba(23,32,44,.4)'); hole(); x.fillStyle = GRAPHITE; x.fill('evenodd'); calm(x);
+  x.save(); hole(); x.clip('evenodd'); const f = x.createLinearGradient(119, 36, 421, 336); f.addColorStop(0, '#56657A'); f.addColorStop(.35, '#364252'); f.addColorStop(1, '#1D2530'); x.fillStyle = f; x.fillRect(119, 36, 302, 300);
+  x.strokeStyle = 'rgba(255,255,255,.35)'; x.lineWidth = 2; box(x, 120, 37, 300, 298, 23); x.stroke(); x.strokeStyle = 'rgba(0,0,0,.55)'; x.lineWidth = 5; box(x, WIN.l, WIN.t, WIN.w, WIN.h, 10); x.stroke(); x.restore();
+  for (const [a, b] of [[130, 49], [410, 49], [130, 322], [410, 322]]) { x.fillStyle = '#8C99AB'; x.beginPath(); x.arc(a, b, 3, 0, TAU); x.fill(); x.fillStyle = '#28323F'; x.fillRect(a - 2, b - .5, 4, 1); }
+  x.fillStyle = '#0D1218'; box(x, MID - 30, 47, 60, 8, 4); x.fill();                                      // the slot the key leaves through
+});
+const GLARE = layer(WIN.w, WIN.h, (x) => {               // scan lines and soft dark edges of the screen
+  x.fillStyle = 'rgba(28,95,196,.05)'; for (let i = 0; i < WIN.h; i += 4) x.fillRect(0, i, WIN.w, 1.2);
+  for (const [a, b, c, d] of [[0, 0, 16, 0], [WIN.w, 0, WIN.w - 16, 0], [0, 0, 0, 14], [0, WIN.h, 0, WIN.h - 10]]) { const f = x.createLinearGradient(a, b, c, d); f.addColorStop(0, 'rgba(20,40,80,.28)'); f.addColorStop(1, 'rgba(20,40,80,0)'); x.fillStyle = f; x.fillRect(0, 0, WIN.w, WIN.h); }
+});
+const WORDS = layer(W, H, (x) => {
+  x.textAlign = 'center'; x.fillStyle = INK; x.font = '700 43px "Segoe UI", Arial, sans-serif'; x.letterSpacing = '-.6px';
+  x.fillText('Finds the key', MID, 402); x.fillText('before you push', MID, 451); x.letterSpacing = '0px';
+  x.fillStyle = INK; box(x, MID - 100, 473, 200, 39, 9); x.fill(); x.font = '700 18px Consolas, monospace'; x.fillStyle = '#F8FBFF'; x.fillText('node scan.mjs .', MID, 498.5);
+});
+
+// ---- the picture at any moment
+function draw(sec) {
+  const t = mod(sec, DUR);
+  const lift = ease(1.55, 2.6, t), line = ease(1.1, 1.5, t), go = ease(2.62, 2.72, t) * (1 - ease(5.88, 5.98, t)), open = ease(2.65, 3.05, t) * (1 - ease(6.12, 6.6, t));   // red as soon as the key is in the window, shut once the clean suitcase is through
+  const run = NEXT * ease(2.95, 4.55, t) + PASSED * ease(4.75, 6.55, t), found = 1 - ease(1.2, 1.5, t) + ease(6.5, 6.9, t);
+  const bags = [[MID, 'stop'], [MID - NEXT, 'clean'], [MID - LOOP, 'stop'], [MID - LOOP - NEXT, 'clean']].map(([x, kind], i) => ({ x: x + run, kind, first: i === 0 }));
+  g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(WALLS, 0, 0); g.setTransform(DPR, 0, 0, DPR, 0, 0);
+
+  // belt, and the suitcases as everybody sees them
+  g.fillStyle = '#1B222C'; g.fillRect(0, FLOOR, W, 28); g.fillStyle = '#3A4655'; g.fillRect(0, FLOOR, W, 3);
+  // rollers turn in place, the joints move with the belt. Whole turns and whole gaps per loop, and slow enough that a 12 fps GIF does not show them going backwards
+  const spin = TAU * 6 * run / LOOP, gap = LOOP / 6;
+  for (let x = 13.5; x < W; x += 27) { g.fillStyle = '#4C5969'; g.beginPath(); g.arc(x, FLOOR + 19, 6.2, 0, TAU); g.fill(); g.fillStyle = '#1B222C'; g.beginPath(); g.arc(x + 3.2 * Math.cos(spin), FLOOR + 19 + 3.2 * Math.sin(spin), 1.7, 0, TAU); g.fill(); }
+  g.fillStyle = '#0E131A'; for (let x = mod(run, gap) - gap; x < W; x += gap) g.fillRect(x, FLOOR + 3, 2.5, 8);
+  for (const b of bags) if (b.x > -130 && b.x < 680) g.drawImage(OUT[b.kind], b.x - BAG.w / 2 - 20, FLOOR - BAG.h - 46, BAG.w + 40, BAG.h + 60);
+
+  // the scanner, and in its window the same suitcases in X-ray
+  g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(MACHINE, 0, 0); g.setTransform(DPR, 0, 0, DPR, 0, 0);
+  g.save(); box(g, WIN.l, WIN.t, WIN.w, WIN.h, 10); g.clip(); g.fillStyle = SCREEN; g.fillRect(WIN.l, WIN.t, WIN.w, WIN.h);
+  g.globalCompositeOperation = 'multiply';
+  for (const b of bags) if (Math.abs(b.x - MID) < 250) {
+    g.drawImage(IN[b.kind], b.x - BAG.w / 2 - 20, FLOOR - BAG.h - 46, BAG.w + 40, BAG.h + 60);
+    if (b.kind === 'stop' && !(b.first && t > 2.75)) drawKey(KEYS[0], b.x, b.first ? lift : 0);
+  }
+  if (line > 0 && lift < 1) hook(line, lift, tint(METAL, .8));
+  g.globalCompositeOperation = 'source-over'; g.drawImage(GLARE, WIN.l, WIN.t, WIN.w, WIN.h);
+  const beam = WIN.t + WIN.h * (.5 - .5 * Math.cos(TAU * 3 * t / DUR)), ray = g.createLinearGradient(0, beam - 26, 0, beam + 26);   // the scan line, three times up and down per loop
+  ray.addColorStop(0, 'rgba(28,95,196,0)'); ray.addColorStop(.5, 'rgba(28,95,196,.2)'); ray.addColorStop(1, 'rgba(28,95,196,0)'); g.fillStyle = ray; g.fillRect(WIN.l, beam - 26, WIN.w, 52);
+  if (found > 0) {                                       // four corners close in on the key
+    const k = clamp(found), c = [MID + 1, FLOOR - 104], w = lerp(96, 66, k), h = lerp(66, 41, k); g.globalAlpha = k; g.strokeStyle = STOP; g.lineWidth = 5; g.lineCap = 'round'; g.lineJoin = 'round';
+    for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { g.beginPath(); g.moveTo(c[0] + a * w, c[1] + b * (h - 17)); g.lineTo(c[0] + a * w, c[1] + b * h); g.lineTo(c[0] + a * (w - 17), c[1] + b * h); g.stroke(); }
+    g.globalAlpha = 1;
+  }
+  g.restore();
+
+  // above the machine the key is a real one
+  if (line > 0 && lift < 1) { g.save(); g.beginPath(); g.rect(0, 0, W, 51); g.clip(); hook(line, lift, '#5B6878'); drawKey(KEYS[1], MID, lift); g.restore(); }
+
+  // lamp: red while something is stopped, green while the way is free
+  const lamp = mix(STOP, GO, go), glow = g.createRadialGradient(MID + 104, 32, 2, MID + 104, 32, 40 + 5 * Math.sin(TAU * 6 * t / DUR)); glow.addColorStop(0, lamp.replace('rgb', 'rgba').replace(')', ',.5)')); glow.addColorStop(1, lamp.replace('rgb', 'rgba').replace(')', ',0)')); g.fillStyle = glow; g.fillRect(MID + 60, 0, 90, 80);
+  g.fillStyle = lamp; g.beginPath(); g.roundRect(MID + 88, 15, 32, 22, [15, 15, 2, 2]); g.fill(); g.fillStyle = 'rgba(255,255,255,.5)'; g.beginPath(); g.ellipse(MID + 98, 22, 4, 5.5, .5, 0, TAU); g.fill(); g.fillStyle = '#1B222C'; box(g, MID + 83, 34, 42, 7, 3); g.fill();
+
+  // gate
+  g.fillStyle = '#1B222C'; box(g, GATE - 9, 196, 18, 110, 5); g.fill(); g.fillStyle = '#4C5969'; g.fillRect(GATE - 6, 200, 3, 100);
+  g.save(); g.translate(GATE, 212); g.rotate(-open * 1.42); shadow(g, 6, 0, 4, 'rgba(23,32,44,.35)'); g.fillStyle = '#FFFFFF'; box(g, -14, -9, 102, 18, 5); g.fill(); calm(g); box(g, -14, -9, 102, 18, 5); g.clip();
+  g.fillStyle = STOP; for (let i = 0; i < 3; i++) { g.beginPath(); g.moveTo(14 + i * 28, -9); g.lineTo(28 + i * 28, -9); g.lineTo(20 + i * 28, 9); g.lineTo(6 + i * 28, 9); g.fill(); } g.restore();
+  g.fillStyle = '#8C99AB'; g.beginPath(); g.arc(GATE, 212, 6, 0, TAU); g.fill();
+
+  g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(WORDS, 0, 0);
+}
+// the key lies in the suitcase, then hangs on the hook and goes up through the slot
+function drawKey(look, x, lift) {
+  const turn = ease(0, .3, lift), y = FLOOR + REST.y - lift * 330; g.save(); g.translate(lerp(x + REST.x, MID, turn), y); g.rotate(lerp(REST.a, Math.PI / 2, turn)); g.drawImage(look, -26, -27, 130, 60); g.restore();
+}
+function hook(line, lift, colour) {
+  const y = lerp(-20, FLOOR + REST.y - 12, line) - lift * 330, x = MID + REST.x * (1 - ease(0, .3, lift)); g.strokeStyle = colour; g.lineWidth = 2.6; g.lineCap = 'round';
+  g.beginPath(); g.moveTo(x, -10); g.lineTo(x, y); g.arc(x - 6, y + 2, 6, 0, Math.PI * .95); g.stroke();
+}
+
+document.fonts.ready.then(() => {
+  draw(+(Q.get('t') || 0)); document.title = 'ready';
+  if (!Q.has('rec') && !Q.has('t') && !matchMedia('(prefers-reduced-motion: reduce)').matches) { const t0 = performance.now(); (function go(n) { draw((n - t0) / 1000); requestAnimationFrame(go); })(t0); }
+}).catch((e) => { document.title = 'ERR ' + e.message; });
+</script></body></html>
