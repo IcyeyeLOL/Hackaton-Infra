@@ -53,6 +53,20 @@ test('inspect reports versions, missing parts, and commands whose skill is gone 
   } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
 });
 
+test('on a new computer the list says once what is missing, and a plugin that is switched off is not', () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'kit-')), root = path.join(tmp, 'work');
+  try {
+    fs.mkdirSync(path.join(root, '.claude'), { recursive: true });
+    fs.writeFileSync(path.join(root, '.claude/settings.json'), JSON.stringify({ enabledPlugins: { 'tools@m': true, 'off@m': false } }));
+    const repos = [{ repo: 'a/tools', plugins: ['tools@m', 'off@m'] }, { repo: 'a/loose', folders: ['loose'], install: 'get loose' }];
+    const got = inspect({ root, claudeDir: path.join(tmp, 'claude'), repos, notes: [{ file: 'Combo.md', text: note.replace('/loose', '/loose-part') }] });
+    assert.deepEqual(got.missing, ['a/tools: claude plugin install tools@m --scope project', 'a/loose: get loose   (missing: loose)']);
+    // The three commands of tools and loose cannot be judged yet. The one of the plugin that is off can: it will never start.
+    assert.equal(got.waiting, 3);
+    assert.deepEqual(got.broken, ['Combo.md: /off:one']);
+  } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
+});
+
 test('bash can read the script that installs gstack', (t) => {
   const { error, stderr } = spawnSync('bash', ['-n', 'gstack.sh'], { cwd: import.meta.dirname, encoding: 'utf8' });
   if (error) return t.skip('no bash on this computer');
