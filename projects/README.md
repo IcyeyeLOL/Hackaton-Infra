@@ -1,28 +1,30 @@
 <!-- Copied from a note. Change the note, then run: node core/events.mjs readmes -->
 
-# 24 examples
+# 27 examples
 
-How skills from the nine repos feed each other, who wins when they disagree, and 24 small builds that show it. All 24 were made with the installed skills, called by name, and their notes say what each skill changed.
+How skills from different repos feed each other, who wins when they disagree, and small builds that show it. All of them were made with the installed skills, called by name, and their notes say what each skill changed.
 
 <p>
   <a href="04-hero-page"><img src="04-hero-page/preview.png" width="49%" alt="Hero page"></a>
   <a href="06-pitch-deck"><img src="06-pitch-deck/preview.png" width="49%" alt="Pitch deck"></a>
   <a href="07-agent-ready-judge"><img src="07-agent-ready-judge/preview.png" width="49%" alt="Agent-ready judge"></a>
   <a href="17-palette-arena"><img src="17-palette-arena/preview.png" width="49%" alt="Palette arena"></a>
+  <a href="26-motion-check"><img src="26-motion-check/preview.png" width="49%" alt="Motion Check"></a>
+  <a href="27-point-and-fix"><img src="27-point-and-fix/preview.png" width="49%" alt="Point and Fix"></a>
 </p>
 
 ## Eight ways skills combine
 
 | Pattern | How it works | It fails when | Builds |
 |---|---|---|---|
-| **Relay** | One skill leaves a file, the next one reads it | The file is vague, so the next skill guesses | [01](01-idea-scorecard), [02](02-ticket-waves), [03](03-writeup-check) |
+| **Relay** | One skill leaves a file, the next one reads it | The file is vague, so the next skill guesses | [01](01-idea-scorecard), [02](02-ticket-waves), [03](03-writeup-check), [25](25-plain-spec) |
 | **Engine and brake** | One skill pushes for more, another cuts it back | Nobody said which one wins on this screen or file | [04](04-hero-page), [05](05-mini-mcp-server), [06](06-pitch-deck) |
-| **Maker and judge** | One skill makes it, a different one checks it against its own list | The judge has opinions instead of a list | [07](07-agent-ready-judge), [08](08-prompt-duel), [09](09-judge-panel) |
+| **Maker and judge** | One skill makes it, a different one checks it against its own list | The judge has opinions instead of a list | [07](07-agent-ready-judge), [08](08-prompt-duel), [09](09-judge-panel), [26](26-motion-check) |
 | **Twin** | A fake of the outside service, so you can build and demo without it | The fake is kinder than the real thing | [10](10-twilio-twin), [11](11-demo-tape), [24](24-call-flow-walker) |
 | **Detective** | Cheap check first, the expensive one only on doubt. Reproduce before you fix | You fix the symptom because the demo is close | [12](12-budget-router), [22](22-deadline-board), [23](23-voice-intent) |
 | **Ledger** | A log runs beside the work and feeds the write-up, the next session and the next event | Rows without evidence get in | [13](13-ai-process-log), [14](14-lessons-loop), [15](15-handoff-pack) |
 | **Parallel lanes** | Several workers or several versions at once, then one merge or one winner | Two lanes touch the same file | [16](16-lane-planner), [17](17-palette-arena), [18](18-hedged-request) |
-| **Gate** | Nothing counts as done until a check says so | An old pass is accepted after the code changed | [19](19-ship-gate), [20](20-secret-gate), [21](21-speed-gate) |
+| **Gate** | Nothing counts as done until a check says so | An old pass is accepted after the code changed | [19](19-ship-gate), [20](20-secret-gate), [21](21-speed-gate), [27](27-point-and-fix) |
 
 ## Pick by what the event is like
 
@@ -31,11 +33,12 @@ Look at the event note, then at this table. It works for an event nobody has hea
 | The event | Start with | What is missing |
 |---|---|---|
 | No idea chosen yet | [01](01-idea-scorecard) | A person who has the problem. No skill can invent one |
+| The idea is chosen, but how it should work is still in your head | [25](25-plain-spec) | The answers. Only you can give them |
 | Under a week of building, or several people | [02](02-ticket-waves), [16](16-lane-planner), [15](15-handoff-pack) | |
 | Judges how you used AI, or asks you to disclose it | [13](13-ai-process-log) from the first hour, then [03](03-writeup-check) | |
-| `medium: voice` | [23](23-voice-intent), [24](24-call-flow-walker), [10](10-twilio-twin), [18](18-hedged-request) | A live call. No skill in the nine repos knows a phone provider |
+| `medium: voice` | [23](23-voice-intent), [24](24-call-flow-walker), [10](10-twilio-twin), [18](18-hedged-request) | A live call. No skill here knows a phone provider |
 | `medium: agentic-web` or `devtool` | [07](07-agent-ready-judge), [05](05-mini-mcp-server) | A real client that calls the server |
-| `medium: web` | [04](04-hero-page), [17](17-palette-arena), [07](07-agent-ready-judge) | Accounts, database and deploy |
+| `medium: web` | [04](04-hero-page), [17](17-palette-arena), [07](07-agent-ready-judge), and at the end [26](26-motion-check), [27](27-point-and-fix) | Accounts, database and deploy |
 | `medium: performance` | [21](21-speed-gate) | |
 | `medium: xr` | [17](17-palette-arena) and [06](06-pitch-deck) for the look and the pitch | Everything about the headset |
 | The product calls a model | [12](12-budget-router), [08](08-prompt-duel), [23](23-voice-intent) | The loop with tool calls |
@@ -44,9 +47,9 @@ Look at the event note, then at this table. It works for an event nobody has hea
 | Hands in a deck or gives a pitch | [06](06-pitch-deck), [03](03-writeup-check) | |
 | The demo runs and there are hours left | [09](09-judge-panel) | A judge who is not a model |
 
-## The 24 builds
+## The builds
 
-Code is in `projects/` in the code folder, plain Node, nothing to install. All of them together: `node --test "projects/**/*.test.mjs"` (189 tests on 2026-12-27). Each note begins with what to type and what you then see.
+Code is in `projects/` in the code folder, plain Node, nothing to install. All of them together: `node --test "projects/**/*.test.mjs"`. Each note begins with what to type and what you then see.
 
 | # | Build | What it gives you | Skills, in order | Medium | Tests |
 |---|---|---|---|---|---|
@@ -74,13 +77,16 @@ Code is in `projects/` in the code folder, plain Node, nothing to install. All o
 | 22 | [Deadline Board](22-deadline-board) | Deadlines from many time zones, soonest first, in your own time. The model for core/events.mjs | `systematic-debugging`, `diagnosing-bugs`, `principle-fix-root-causes` | any | 8 |
 | 23 | [Voice Intent](23-voice-intent) | Reads what a caller wants with rules, and asks a model only on doubt | `regex-vs-llm-structured-text`, `domain-modeling`, `principle-boundary-discipline` | voice | 7 |
 | 24 | [Call Flow Walker](24-call-flow-walker) | Walks a phone menu, reports dead ends and prints the calls to read aloud | `principle-model-the-domain`, `click-path-audit`, `prototype` | voice | 6 |
+| 25 | [Plain Spec](25-plain-spec) | Questions you about a feature, writes it down in plain English and lists what is still open | `interview`, `intent-driven-development`, `ste` | any | 6 |
+| 26 | [Motion Check](26-motion-check) | Finds eight motion faults on a page, such as a colour that stays on after a tap | `frontend-design`, `animate`, `better-ui` | web | 5 |
+| 27 | [Point and Fix](27-point-and-fix) | Click on what is wrong and say it. Every point ends up fixed, or declined with a reason | `agentation`, `better-ui`, `verification-before-completion` | web | 7 |
 
 They are examples, not products. Each note has a part called "What the build showed" that lists what was not tried.
 
 ## Calling a skill
 
-- **Many start only when you type them.** That covers most of pstack, and Matt Pocock's `grill-me`, `to-spec`, `to-tickets`, `implement`, `handoff` and `retro`. "Use grill-me, then to-tickets" in a sentence does not start them. Type one per message.
-- **Type the full name.** Skills from a plugin carry its name: `/pstack:unslop`, `/mattpocock-skills:grill-me`, `/superpowers:systematic-debugging`, `/ecc:security-review`, `/example-skills:frontend-design`, `/ponytail:ponytail`. Skills in a folder do not: `/web-design-guidelines`, `/gstack-office-hours`.
+- **Many start only when you type them.** That covers most of pstack, and Matt Pocock's `grill-me`, `to-spec`, `to-tickets`, `implement`, `handoff` and `retro`, and Jmo's `codex`. "Use grill-me, then to-tickets" in a sentence does not start them. Type one per message.
+- **Type the full name.** Skills from a plugin carry its name: `/pstack:unslop`, `/mattpocock-skills:grill-me`, `/superpowers:systematic-debugging`, `/ecc:security-review`, `/example-skills:frontend-design`, `/ponytail:ponytail`, `/jmo-workflow:animate`. Skills in a folder do not: `/web-design-guidelines`, `/gstack-office-hours`.
 - **Every combo note has a block "What to type"** in the right order. `node core/kit.mjs` checks that each of those lines still starts a skill. Run it after an update, because repos rename skills.
 - **Subagents could not load skills in our runs.** Type them in the main session.
 
@@ -97,10 +103,12 @@ For a build of one to three days.
 | Sentence case (`frontend-design`) or Title Case (`web-design-guidelines`) | Write the choice into the brief. Otherwise the later step wins, as in [04](04-hero-page) and [07](07-agent-ready-judge) |
 | Cover the whole API (`mcp-builder`) or keep it simple (`karpathy-guidelines`) | Only the tools the demo calls |
 | Every fitting transition (`vercel-react-view-transitions`) or one strong moment (`frontend-design`) | One strong moment |
+| Exact motion values from `animate` or from `better-ui` | The one you type last. Both agree on what matters more: what people use all day does not move |
+| Three skills that question you (`office-hours`, `grilling`, `interview`) | One per idea. `office-hours` to choose it, `interview` for how one feature should work |
 | Several reviewers (gstack `/review`, Matt Pocock `code-review`, `ponytail-review`, pstack `interrogate`) | One reviewer per change. Repeated findings cost time |
 | Two drivers (Superpowers, `poteto-mode`, gstack planning, ECC commands) | One per session, chosen before you start |
 
-## What the 24 builds taught us
+## What the builds taught us
 
 **A green test is where looking starts, not where it ends.** Every one of these passed its tests first:
 
@@ -110,11 +118,12 @@ For a build of one to three days.
 - An unsigned upload that broke off halfway would have stopped the phone server ([10](10-twilio-twin)).
 - The ship gate said GO for test files that skipped everything ([19](19-ship-gate)).
 - A curly apostrophe turned "I don't want to cancel" into a cancel ([23](23-voice-intent)).
+- On three pages a colour stayed on after a tap on a phone ([04](04-hero-page), [07](07-agent-ready-judge), [17](17-palette-arena)). Nobody saw it until a later build brought a checker for exactly that ([26](26-motion-check)).
 - When clocks go back, one hour happens twice. The deadline board showed the later one ([22](22-deadline-board)), and the same mistake sat in our own core tool.
 
 **Skills pull against each other, and the last one wins.** `ponytail` removed what the ECC skill had just added ([12](12-budget-router)), and `karpathy-guidelines` removed most of what `mcp-builder` had added ([05](05-mini-mcp-server)). That is the pattern working, if you chose the order on purpose. Put the brake last.
 
-**A skill can add nothing.** Several said so themselves. Two or three well chosen ones beat six.
+**A skill can add nothing.** Several said so themselves. The plain English step changed the order of a spec, but neither its open questions nor the length of its sentences ([25](25-plain-spec)). Two or three well chosen ones beat six.
 
 **What the kit cannot do:**
 

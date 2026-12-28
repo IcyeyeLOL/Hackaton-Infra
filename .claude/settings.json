@@ -1,4 +1,9 @@
 {
+  "env": {
+    "ECC_HOOK_PROFILE": "minimal",
+    "SUPERPOWERS_DISABLE_TELEMETRY": "1",
+    "CHROME_DEVTOOLS_MCP_NO_USAGE_STATISTICS": "1"
+  },
   "enabledPlugins": {
     "andrej-karpathy-skills@karpathy-skills": true,
     "superpowers@superpowers-dev": true,
@@ -10,7 +15,8 @@
     "claude-api@anthropic-agent-skills": true,
     "academy-guide@anthropic-agent-skills": false,
     "discernment-nudge@anthropic-agent-skills": false,
-    "ecc@ecc": true
+    "ecc@ecc": true,
+    "jmo-workflow@jmo-skills": true
   },
   "extraKnownMarketplaces": {
     "karpathy-skills": {
@@ -54,11 +60,12 @@
         "source": "github",
         "repo": "affaan-m/ECC"
       }
+    },
+    "jmo-skills": {
+      "source": {
+        "source": "github",
+        "repo": "23jmo/jmo-skills"
+      }
     }
-  },
-  "env": {
-    "ECC_HOOK_PROFILE": "minimal",
-    "SUPERPOWERS_DISABLE_TELEMETRY": "1",
-    "CHROME_DEVTOOLS_MCP_NO_USAGE_STATISTICS": "1"
   }
 }

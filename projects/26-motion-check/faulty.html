@@ -1,0 +1,12 @@
+<!doctype html>
+<title>Faulty on purpose</title>
+<style>
+  .a { transition: all 200ms ease-out; }
+  .b { transform: scale(0); }
+  .c { transition: opacity 200ms ease-in; }
+  .d { transition: width 200ms ease-out; }
+  .e { transition: transform 600ms ease-out; }
+  .f:hover { color: red; }
+  .g { will-change: all; }
+</style>
+<div class="a b c d e f g">Eight faults</div>

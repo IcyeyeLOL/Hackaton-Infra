@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reserve the cordless drill | Shedkeep</title>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Stardos+Stencil:wght@700&display=swap" rel="stylesheet">
+<style>
+  /* Shadow board: every tool in the shed hangs over its own painted outline. */
+  :root {
+    --board: #1d4f5c; --hole: #0d2a32; --paint: #f3f7f2;
+    --drill: #ffc21c; --ink: #10252c; --taken: #a9bfc2;
+    --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+    --display: "Stardos Stencil", "Rockwell", "Courier New", serif;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  [hidden] { display: none !important; }
+  body {
+    min-height: 100vh; padding: 20px 16px 32px; color: var(--paint);
+    font: 1.0625rem/1.45 "Atkinson Hyperlegible", "Verdana", sans-serif;
+    background: radial-gradient(circle, var(--hole) 4px, transparent 5px) 0 0 / 28px 28px,
+      linear-gradient(165deg, #24606e, var(--board) 45%, #153c47);
+  }
+  main { max-width: 30rem; margin: 0 auto; }
+  header { font: 700 1.25rem var(--display); }
+  svg { display: block; width: 100%; height: auto; margin: 12px 0 4px; }
+  h1 { font: 700 clamp(2.4rem, 12vw, 3.5rem)/1 var(--display); }
+  .about { margin: 8px 0 24px; max-width: 34ch; }
+  fieldset { border: 0; padding: 0; min-width: 0; }
+  legend { font-weight: 700; margin-bottom: 10px; }
+  .days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+  .days label { position: relative; cursor: pointer; }
+  .days input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; cursor: inherit; }
+  .days span {
+    display: grid; place-content: center; height: 64px; text-align: center; font-weight: 700;
+    background: var(--paint); color: var(--ink); border-radius: 22px 22px 6px 6px; pointer-events: none;
+  }
+  .days small { font-size: .7rem; font-weight: 400; }
+  .days input:checked + span { background: var(--drill); box-shadow: inset 0 -8px 0 var(--ink); }
+  .days input:disabled + span { background: transparent; color: var(--taken); border: 2px dashed var(--taken); }
+  .days label:has(:disabled) { cursor: not-allowed; }
+  button { font: 700 1.1rem "Atkinson Hyperlegible", "Verdana", sans-serif; cursor: pointer; border-radius: 6px; }
+  .reserve {
+    width: 100%; margin-top: 16px; padding: 16px; border: 1px solid transparent;
+    background: var(--drill); color: var(--ink); box-shadow: 0 5px 0 var(--hole);
+  }
+  :focus-visible, .days input:focus-visible + span { outline: 3px solid #fff; outline-offset: 3px; }
+  @media (hover: hover) {
+    .reserve:hover { background: #ffd35c; }
+    .change:hover { background: #ffe08a; }
+  }
+  /* The ticket is a loan tag: punched hole, clipped top corners. */
+  .ticket {
+    background: var(--drill); color: var(--ink); padding: 44px 20px 20px; position: relative;
+    clip-path: polygon(28px 0, calc(100% - 28px) 0, 100% 28px, 100% 100%, 0 100%, 0 28px);
+  }
+  .ticket::before {
+    content: ""; position: absolute; top: 12px; left: calc(50% - 10px);
+    width: 20px; height: 20px; border-radius: 50%; background: var(--hole);
+  }
+  h2 { font: 700 2rem/1.1 var(--display); }
+  dl { margin: 16px 0; }
+  dt { font-size: .9rem; }
+  dd { font-weight: 700; margin-bottom: 10px; }
+  .code { font: 700 2.5rem var(--display); }
+  .change { background: transparent; color: var(--ink); border: 2px solid var(--ink); padding: 8px 14px; font-size: .95rem; }
+  /* Motion: pointer only. Keyboard actions and the day buttons change at once. */
+  .reserve { -webkit-tap-highlight-color: transparent; }
+  .ticket.arrive { transition: opacity 200ms var(--ease-out); }
+  @starting-style { .ticket.arrive { opacity: 0; } }
+  @media (prefers-reduced-motion: no-preference) {
+    .reserve { transition: transform 150ms var(--ease-out); }
+    .reserve:not(:disabled):active:not(:focus-visible) { transform: scale(0.96); }
+    .ticket.arrive { transition: opacity 240ms var(--ease-out), transform 240ms var(--ease-out); }
+    @starting-style { .ticket.arrive { transform: translateY(12px) scale(0.97); } }
+  }
+  /* Forced colors drop the fills and shadows, so the chosen day needs its own system colors. */
+  @media (forced-colors: active) {
+    .days input:checked + span { forced-color-adjust: none; background: Highlight; color: HighlightText; }
+  }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+</style>
+</head>
+<body>
+<main>
+  <header>Shedkeep tool library</header>
+
+  <svg viewBox="0 0 320 220" role="img" aria-label="A yellow cordless drill hanging on a pegboard over its painted outline">
+    <path id="drill" d="M14 66h36V54h28V40h150q50 0 62 34v20q-8 24-44 28l18 54h14v34h-96v-34h14l-10-50h-20q-4 20-20 18l-4-24H78V86H50V74H14z"/>
+    <use href="#drill" fill="none" stroke="#f3f7f2" stroke-width="16" stroke-linejoin="round"/>
+    <use href="#drill" fill="#ffc21c"/>
+    <path fill="#10252c" d="M14 66h36v8H14zM50 54h28v32H50zM182 176h96v34h-96zM156 108h14q-2 22-16 20z"/>
+    <path stroke="#10252c" stroke-width="6" stroke-linecap="round" d="M232 58v36M248 60v32M264 66v22"/>
+  </svg>
+
+  <h1>Cordless drill</h1>
+  <p class="about">Two batteries and a box of bits. One day per loan, free for neighbours.</p>
+
+  <form id="pick">
+    <fieldset>
+      <legend>Which day will you collect it?</legend>
+      <div class="days">
+        <label><input type="radio" name="day" value="0" required aria-label="Monday"><span>Mon</span></label>
+        <label><input type="radio" name="day" value="1" disabled aria-label="Tuesday, taken"><span>Tue<small>taken</small></span></label>
+        <label><input type="radio" name="day" value="2" aria-label="Wednesday"><span>Wed</span></label>
+        <label><input type="radio" name="day" value="3" aria-label="Thursday"><span>Thu</span></label>
+        <label><input type="radio" name="day" value="4" aria-label="Friday"><span>Fri</span></label>
+        <label><input type="radio" name="day" value="5" disabled aria-label="Saturday, taken"><span>Sat<small>taken</small></span></label>
+        <label><input type="radio" name="day" value="6" aria-label="Sunday"><span>Sun</span></label>
+      </div>
+    </fieldset>
+    <button class="reserve">Reserve</button>
+  </form>
+
+  <section class="ticket" id="ticket" aria-labelledby="done" hidden>
+    <h2 id="done">Reserved</h2>
+    <dl>
+      <dt>Collect on</dt><dd id="day"></dd>
+      <dt>Pick-up code</dt><dd class="code" id="code"></dd>
+      <dt>Bring it back by</dt><dd id="back"></dd>
+    </dl>
+    <button type="button" class="change" id="change">Change day</button>
+  </section>
+
+  <p class="sr" role="status" id="status"></p>
+</main>
+<script>
+  const days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+  const $ = (id) => document.getElementById(id);
+  const show = (reserved) => { $('pick').hidden = reserved; $('ticket').hidden = !reserved; };
+  // A click made by Enter or Space has detail 0, so the ticket then appears without motion.
+  document.querySelector('.reserve').addEventListener('click', (event) => $('ticket').classList.toggle('arrive', event.detail > 0));
+  $('pick').addEventListener('submit',(event) => {
+    event.preventDefault();
+    const n = Number(new FormData(event.target).get('day'));
+    $('day').textContent = days[n];
+    $('code').textContent = `PEG ${41 + n * 7}`;
+    $('back').textContent = `6 pm on ${days[(n + 1) % 7]}`;
+    show(true);
+    $('status').textContent = `Reserved for ${days[n]}. Pick-up code ${$('code').textContent}. Bring it back by ${$('back').textContent}.`;
+    $('change').focus();
+  });
+  $('change').addEventListener('click', () => {
+    show(false);
+    $('status').textContent = 'Choose another day, then reserve again.';
+    document.querySelector('input[name=day]:checked').focus();
+  });
+</script>
+</body>
+</html>

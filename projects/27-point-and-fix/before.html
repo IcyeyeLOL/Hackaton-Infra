@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tools on the board | Shedkeep</title>
+<meta name="description" content="The tools of an invented neighbourhood tool library, and which of them are free today.">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Stardos+Stencil:wght@700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --board: #1d4f5c; --hole: #0d2a32; --paint: #f3f7f2; --drill: #ffc21c; --ink: #10252c;
+    --display: "Stardos Stencil", "Rockwell", "Courier New", serif;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  [hidden] { display: none !important; }
+  body {
+    min-height: 100vh; padding: 24px 16px 40px; color: var(--paint);
+    font: 1.0625rem/1.45 "Atkinson Hyperlegible", "Verdana", sans-serif;
+    background: radial-gradient(circle, var(--hole) 4px, transparent 5px) 0 0 / 28px 28px, linear-gradient(165deg, #24606e, var(--board) 45%, #153c47);
+  }
+  main { max-width: 62rem; margin: 0 auto; }
+  h1 { font: 700 clamp(2.2rem, 9vw, 3.6rem)/1 var(--display); }
+  .about { margin: 10px 0 20px; max-width: 40ch; }
+  .filter { display: flex; gap: 8px; margin-bottom: 20px; }
+  .filter button { font: 700 1rem "Atkinson Hyperlegible", "Verdana", sans-serif; padding: 10px 16px; border: 2px solid var(--paint); border-radius: 8px; background: transparent; color: var(--paint); cursor: pointer; }
+  .filter button[aria-pressed="true"] { background: var(--paint); color: var(--ink); }
+  .shelf { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 20px; padding: 0; list-style: none; }
+  .card { background: var(--paint); color: var(--ink); padding: 12px; border-radius: 16px; }
+  .photo { display: block; width: 100%; height: 150px; padding: 18px; background: var(--board); border-radius: 16px; }
+  h2 { font: 700 1.6rem/1.1 var(--display); margin: 14px 4px 2px; }
+  .state { margin: 0 4px 14px; }
+  .reserve {
+    display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; padding: 13px 16px; border: 0; border-radius: 8px;
+    font: 700 1.05rem "Atkinson Hyperlegible", "Verdana", sans-serif; background: var(--drill); color: var(--ink); cursor: pointer;
+  }
+  .reserve svg { width: 18px; height: 18px; margin-top: 8px; }
+  .reserve:hover { background: var(--ink); color: var(--paint); }
+  :focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+  .card :focus-visible { outline-color: var(--ink); }
+  .help { margin-top: 28px; max-width: 32ch; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Tools on the board</h1>
+  <p class="about">Shedkeep lends tools to the neighbourhood, one day at a time.</p>
+  <div class="filter" role="group" aria-label="Which tools to show">
+    <button type="button" aria-pressed="true" data-show="all">All tools</button>
+    <button type="button" aria-pressed="false" data-show="free">Free today</button>
+  </div>
+  <ul class="shelf">
+    <li class="card" data-free>
+      <svg class="photo" viewBox="0 0 320 220" role="img" aria-label="Outline of a cordless drill"><path fill="#ffc21c" d="M14 66h36V54h28V40h150q50 0 62 34v20q-8 24-44 28l18 54h14v34h-96v-34h14l-10-50h-20q-4 20-20 18l-4-24H78V86H50V74H14z"/></svg>
+      <h2>Cordless drill</h2><p class="state">Free today</p>
+      <button type="button" class="reserve">Reserve <svg viewBox="0 0 18 18" aria-hidden="true"><path d="M3 9h11M9 4l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.5"/></svg></button>
+    </li>
+    <li class="card">
+      <svg class="photo" viewBox="0 0 320 220" role="img" aria-label="Outline of a ladder"><path fill="none" stroke="#ffc21c" stroke-width="16" stroke-linecap="round" d="M112 206 140 14M208 206 180 14M118 166h84M125 118h70M132 70h56"/></svg>
+      <h2>Ladder, 4 metres</h2><p class="state">Back on Thursday</p>
+    </li>
+    <li class="card" data-free>
+      <svg class="photo" viewBox="0 0 320 220" role="img" aria-label="Outline of a hand saw"><path fill="#ffc21c" d="M18 92 214 52l12 88-22 6-8-10-10 12-8-10-10 12-8-10-10 12-8-10-10 12-8-10-10 12-8-10-10 12-8-10-10 12zM222 46h58q26 0 26 26v52q0 26-26 26h-46zM252 74v46h22V74z" fill-rule="evenodd"/></svg>
+      <h2>Hand saw</h2><p class="state">Free today</p>
+      <button type="button" class="reserve">Reserve <svg viewBox="0 0 18 18" aria-hidden="true"><path d="M3 9h11M9 4l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.5"/></svg></button>
+    </li>
+  </ul>
+  <p class="help">Shed locked or a tool gone? Please call 555-0142 until eight in the evening.</p>
+</main>
+<script>
+  const buttons = document.querySelectorAll('.filter button');
+  for (const button of buttons) button.addEventListener('click', () => {
+    for (const other of buttons) other.setAttribute('aria-pressed', String(other === button));
+    for (const card of document.querySelectorAll('.card')) card.hidden = button.dataset.show === 'free' && !card.hasAttribute('data-free');
+  });
+</script>
+</body>
+</html>

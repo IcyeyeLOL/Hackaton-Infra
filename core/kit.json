@@ -87,6 +87,12 @@
         "writing-guidelines"
       ],
       "install": "npx -y skills@1.12.2 install -a claude-code --copy"
+    },
+    {
+      "repo": "23jmo/jmo-skills",
+      "plugins": [
+        "jmo-workflow@jmo-skills"
+      ]
     }
   ]
 }

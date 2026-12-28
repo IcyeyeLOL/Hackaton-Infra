@@ -1,0 +1,7 @@
+{
+  "1": { "did": "Card radius is now 28px: the 16px inner radius plus the 12px padding.", "proof": "padding: 12px; border-radius: 28px" },
+  "2": { "did": "Removed the 8px top margin that pushed the arrow down.", "proof": ".reserve svg { width: 18px; height: 18px; }" },
+  "3": { "did": "The dark hover style now applies only to pointers that can hover.", "proof": "@media (hover: hover)" },
+  "4": { "did": "The phone number can no longer wrap at its hyphen.", "proof": "<span style=\"white-space: nowrap\">555-0142</span>" },
+  "5": { "declined": "Switching the filter is a frequent, routine action, so the cards should change instantly. The better-ui rules give such switches no expressive motion or stagger, and set bounce to 0 always." }
+}

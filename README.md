@@ -18,14 +18,14 @@
 <p align="center">
   <a href="#try-it-in-a-minute">Try it</a> |
   <a href="#how-it-works">How it works</a> |
-  <a href="#24-examples">24 examples</a> |
+  <a href="#examples">Examples</a> |
   <a href="#the-skill-kit">Skill kit</a> |
   <a href="#use-it-for-your-own-hackathons">Make it yours</a>
 </p>
 
 Every hackathon has other dates, other rules and another list of things to hand in. Here each one is a note with the same fields. The tools read the note and tell you what is due next, what you may prepare, what you have to disclose and what to hand in.
 
-Around that sit 24 small examples of AI skills working together, and the checks that run before anything goes out.
+Around that sit small examples of AI skills working together, and the checks that run before anything goes out.
 
 ## Try it in a minute
 
@@ -96,8 +96,10 @@ Combos made for web
   - 17 Palette Arena
   - 18 Hedged Request
   - 21 Speed Gate
+  - 26 Motion Check
+  - 27 Point and Fix
 
-15 more combos fit any event, see projects/README.md.
+16 more combos fit any event, see projects/README.md.
 ```
 
 </details>
@@ -109,7 +111,7 @@ flowchart TD
   rules["Rules page of a hackathon"] --> note["<b>One note per event</b><br>always the same fields"]
   note --> tool["<b>core/events.mjs</b><br>what is due,<br>what is allowed,<br>what to hand in"]
   tool --> build["<b>You and your agent</b><br>build the entry"]
-  kit["<b>Skill kit</b><br>nine repos,<br>24 examples"] --> build
+  kit["<b>Skill kit</b><br>skills from many repos,<br>small examples"] --> build
   build --> gate["<b>Gates</b><br>tests, secret scan"]
   gate --> out["Hand in"]
   out -. "what you learned" .-> note
@@ -134,20 +136,22 @@ flowchart TD
 |---|---|
 | [`core/`](core) | The tools: dates and rules of your events, and a check of the skill kit |
 | [`example-vault/`](example-vault) | Two invented hackathons as notes, and how to use your own notes |
-| [`projects/`](projects) | 24 small examples, each with a guide and tests |
+| [`projects/`](projects) | Small examples, each with a guide and tests |
 | [`projects/animations/`](projects/animations) | The two animations on this page, drawn by code |
 | [`.claude/`](.claude) | For Claude Code: the list of plugins, two skills of our own and one agent type |
 | [`AGENTS.md`](AGENTS.md) | What an AI agent reads first when it works here |
 
-## 24 examples
+## Examples
 
-A skill is a set of instructions that an AI agent loads for one kind of task. One skill alone overdoes its own idea. Each example puts skills from three different repos to work on one small thing, and its guide says what each skill did, where they disagreed and who won.
+A skill is a set of instructions that an AI agent loads for one kind of task. One skill alone overdoes its own idea. Each example puts skills from different repos to work on one small thing, and its guide says what each skill did, where they disagreed and who won.
 
 <p align="center">
   <a href="projects/04-hero-page"><img src="projects/04-hero-page/preview.png" width="49%" alt="A blue page for a voice log for beekeepers: Say It with Your Gloves On"></a>
   <a href="projects/06-pitch-deck"><img src="projects/06-pitch-deck/preview.png" width="49%" alt="The first slide of a pitch deck: Combtalk, hive notes you can say with your gloves on"></a>
   <a href="projects/07-agent-ready-judge"><img src="projects/07-agent-ready-judge/preview.png" width="49%" alt="A sign-up page for a skill swap evening with a mug, a book and pencils"></a>
   <a href="projects/17-palette-arena"><img src="projects/17-palette-arena/preview.png" width="49%" alt="The same small screen in three colour palettes: 3 of 5 palettes pass contrast"></a>
+  <a href="projects/26-motion-check"><img src="projects/26-motion-check/preview.png" width="49%" alt="A page to reserve a cordless drill for one day, Wednesday is chosen"></a>
+  <a href="projects/27-point-and-fix"><img src="projects/27-point-and-fix/preview.png" width="49%" alt="A page with three tools to borrow. Somebody clicked on a button and typed: Can the cards bounce in every time I switch this?"></a>
 </p>
 
 Eight ways to combine skills, with one example to start from:
@@ -163,7 +167,7 @@ Eight ways to combine skills, with one example to start from:
 | Parallel lanes | Several versions at once, one winner | [Palette arena](projects/17-palette-arena) throws out the unreadable ones first |
 | Gate | Nothing is done until a check says so | [Ship gate](projects/19-ship-gate) does not accept yesterday's proof |
 
-**[See all 24](projects/README.md)**, with a table that says which ones fit your event.
+**[See all examples](projects/README.md)**, with a table that says which ones fit your event.
 
 ## Nothing secret goes out
 
@@ -185,7 +189,7 @@ A second skill, [`animation-team`](.claude/skills/animation-team/SKILL.md), made
 
 ## The skill kit
 
-The examples use skills from nine repos. They belong to their authors, so none of their files are in here. You install them yourself:
+The examples use skills from the repos below. They belong to their authors, so none of their files are in here. You install them yourself:
 
 | Repo | Used here for |
 |---|---|
@@ -196,17 +200,18 @@ The examples use skills from nine repos. They belong to their authors, so none o
 | [DietrichGebert/ponytail](https://github.com/DietrichGebert/ponytail) | The smallest version that works |
 | [garrytan/gstack](https://github.com/garrytan/gstack) | Product questions, reviews, shipping |
 | [anthropics/skills](https://github.com/anthropics/skills) | Design, slides, MCP servers |
+| [23jmo/jmo-skills](https://github.com/23jmo/jmo-skills) | Interviews about a feature, polish and motion, a toolbar to point at faults |
 | [vercel-labs/agent-skills](https://github.com/vercel-labs/agent-skills) | Rules for web pages, speed |
 | [multica-ai/andrej-karpathy-skills](https://github.com/multica-ai/andrej-karpathy-skills) | Four rules against overbuilding |
 
-All are under the MIT licence except Anthropic's: there each skill has its own, most of them Apache 2.0. The last two name theirs only in the README.
+All are under the MIT licence except Anthropic's: there each skill has its own, most of them Apache 2.0. The toolbar skill `agentation` in jmo-skills has its own too, PolyForm Shield 1.0.0. The last two repos name theirs only in the README.
 
 1. Open this folder in [Claude Code](https://claude.com/claude-code). It offers the plugins listed in `.claude/settings.json`. Look at them before you accept: a plugin runs with your rights.
 2. Get the single skills: `npx -y skills@1.12.2 install -a claude-code --copy`
 3. Get gstack, on Windows in Git Bash: `bash core/gstack.sh`. It takes about 1.2 GB. On a Mac or Linux follow gstack's own guide.
 4. See what is missing: `node core/kit.mjs`
 
-The tools in `core/` and all 24 examples run without the kit.
+The tools in `core/` and all examples run without the kit.
 
 ## Use it for your own hackathons
 
@@ -235,4 +240,4 @@ GitHub runs them on Linux and Windows after every push. They also run the comman
 
 ## Licence
 
-Free to use, change and share, also for money, under the [MIT licence](LICENSE). Keep the licence text with every copy. The skills from the nine repos are not in here and have their own licences, see [the skill kit](#the-skill-kit).
+Free to use, change and share, also for money, under the [MIT licence](LICENSE). Keep the licence text with every copy. The skills of other people are not in here and have their own licences, see [the skill kit](#the-skill-kit).

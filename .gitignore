@@ -19,6 +19,9 @@ projects/animations/*/out/*
 # Every entry is a repository of its own.
 entries/
 
+# The interview skill saves its specs here. They can be about an event, so they stay on this computer.
+/.plans/
+
 node_modules/
 .env
 .env.*
