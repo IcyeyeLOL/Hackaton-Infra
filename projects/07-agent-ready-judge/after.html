@@ -21,11 +21,13 @@
     form { display: grid; gap: .35rem; }
     input { font: inherit; padding: .7rem; margin-bottom: .75rem; background: var(--white); color: inherit; border: 2px solid var(--ink); border-radius: 4px; }
     button { justify-self: start; font: 700 1.5rem Rokkitt, Rockwell, "Roboto Slab", serif; padding: .75rem 2.5rem; background: var(--marigold); color: var(--ink); border: 2px solid var(--ink); border-radius: 4px; box-shadow: 0 5px 0 var(--ink); cursor: pointer; }
-    button:hover { background: #ffc233; }
     button:active { translate: 0 5px; box-shadow: none; }
     a, button { touch-action: manipulation; -webkit-tap-highlight-color: rgb(36 67 196 / .2); }
     a { color: var(--cobalt); }
-    a:hover { color: var(--ink); text-decoration-thickness: 3px; }
+    @media (hover: hover) {
+      button:hover { background: #ffc233; }
+      a:hover { color: var(--ink); text-decoration-thickness: 3px; }
+    }
     :focus-visible { outline: 3px solid var(--cobalt); outline-offset: 3px; }
     .skip { position: absolute; left: -999px; }
     .skip:focus-visible { left: 1rem; top: 1rem; }
